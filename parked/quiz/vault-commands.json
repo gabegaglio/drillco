@@ -1,0 +1,1766 @@
+[
+{
+"cmd": "enable",
+"mode": "User EXEC",
+"desc": "Enter privileged EXEC mode",
+"section": "Core IOS Navigation"
+},
+{
+"cmd": "configure terminal",
+"mode": "Privileged EXEC",
+"desc": "Enter global configuration mode",
+"section": "Core IOS Navigation"
+},
+{
+"cmd": "do <command>",
+"mode": "Config modes",
+"desc": "Run a privileged EXEC command without leaving config mode",
+"section": "Core IOS Navigation"
+},
+{
+"cmd": "no <command>",
+"mode": "Config modes",
+"desc": "Remove or negate a configured command",
+"section": "Core IOS Navigation"
+},
+{
+"cmd": "?",
+"mode": "Any IOS mode",
+"desc": "List available commands in the current mode",
+"section": "Core IOS Navigation"
+},
+{
+"cmd": "show running-config",
+"mode": "Privileged EXEC",
+"desc": "Display active configuration in RAM",
+"section": "Configuration Management"
+},
+{
+"cmd": "show running-config interface <interface>",
+"mode": "Privileged EXEC",
+"desc": "Show only the running configuration for a specific interface",
+"section": "Configuration Management"
+},
+{
+"cmd": "show startup-config",
+"mode": "Privileged EXEC",
+"desc": "Display saved boot configuration in NVRAM",
+"section": "Configuration Management"
+},
+{
+"cmd": "copy running-config startup-config",
+"mode": "Privileged EXEC",
+"desc": "Save running config to startup config",
+"section": "Configuration Management"
+},
+{
+"cmd": "write",
+"mode": "Privileged EXEC",
+"desc": "Save running config to startup config",
+"section": "Configuration Management"
+},
+{
+"cmd": "write memory",
+"mode": "Privileged EXEC",
+"desc": "Same as write",
+"section": "Configuration Management"
+},
+{
+"cmd": "enable password <password>",
+"mode": "Global config",
+"desc": "Set legacy enable password",
+"section": "Passwords"
+},
+{
+"cmd": "enable secret <password>",
+"mode": "Global config",
+"desc": "Set hashed enable password",
+"section": "Passwords"
+},
+{
+"cmd": "service password-encryption",
+"mode": "Global config",
+"desc": "Enable Type 7 obfuscation for stored passwords",
+"section": "Passwords"
+},
+{
+"cmd": "no service password-encryption",
+"mode": "Global config",
+"desc": "Stop encrypting future passwords",
+"section": "Passwords"
+},
+{
+"cmd": "interface <interface>",
+"mode": "Global config",
+"desc": "Enter interface configuration mode",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface gigabitethernet 0/0",
+"mode": "Global config",
+"desc": "Enter g0/0 interface config mode",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface f0/1",
+"mode": "Global config",
+"desc": "Enter f0/1 interface config mode",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface g0/0",
+"mode": "Global config",
+"desc": "Enter g0/0 interface config mode",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface range <range>",
+"mode": "Global config",
+"desc": "Configure a range of interfaces",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface range f0/5 - 12",
+"mode": "Global config",
+"desc": "Configure a contiguous interface range",
+"section": "Interface Configuration"
+},
+{
+"cmd": "interface range f0/5 - 6, f0/9 - 12",
+"mode": "Global config",
+"desc": "Configure non-contiguous interface ranges",
+"section": "Interface Configuration"
+},
+{
+"cmd": "description <text>",
+"mode": "Interface config",
+"desc": "Set an interface description",
+"section": "Interface Configuration"
+},
+{
+"cmd": "ip address <ip> <subnet-mask>",
+"mode": "Interface / subinterface / SVI config",
+"desc": "Assign an IPv4 address",
+"section": "Interface Configuration"
+},
+{
+"cmd": "shutdown",
+"mode": "Interface / VLAN config",
+"desc": "Administratively disable an interface or VLAN",
+"section": "Interface Configuration"
+},
+{
+"cmd": "no shutdown",
+"mode": "Interface / SVI config",
+"desc": "Enable an interface or SVI",
+"section": "Interface Configuration"
+},
+{
+"cmd": "speed <value>",
+"mode": "Interface config",
+"desc": "Manually set interface speed",
+"section": "Interface Configuration"
+},
+{
+"cmd": "default interface <intf>",
+"mode": "Global config",
+"desc": "Reset an interface to default settings",
+"section": "Interface Configuration"
+},
+{
+"cmd": "no interface <subif>",
+"mode": "Global config",
+"desc": "Remove a subinterface",
+"section": "Interface Configuration"
+},
+{
+"cmd": "show ip interface brief",
+"mode": "Privileged EXEC",
+"desc": "Summary of interfaces, IPs, and line/protocol status",
+"section": "Interface Verification"
+},
+{
+"cmd": "show ipv6 interface brief",
+"mode": "Privileged EXEC",
+"desc": "Summary of IPv6 interfaces, addresses, and status",
+"section": "Interface Verification"
+},
+{
+"cmd": "show ipv6 interface",
+"mode": "Privileged EXEC",
+"desc": "IPv6 interface detail incl. joined multicast groups",
+"section": "Interface Verification"
+},
+{
+"cmd": "show ipv6 neighbor",
+"mode": "Privileged EXEC",
+"desc": "IPv6 neighbor table (NDP cache)",
+"section": "Interface Verification"
+},
+{
+"cmd": "show ipv6 route",
+"mode": "Privileged EXEC",
+"desc": "IPv6 routing table",
+"section": "Interface Verification"
+},
+{
+"cmd": "show interfaces <interface>",
+"mode": "Privileged EXEC",
+"desc": "Detailed single-interface status, counters, speed/duplex, errors, and err-disabled state",
+"section": "Interface Verification"
+},
+{
+"cmd": "show interfaces description",
+"mode": "Privileged EXEC",
+"desc": "Show interface descriptions",
+"section": "Interface Verification"
+},
+{
+"cmd": "show interfaces status",
+"mode": "Privileged EXEC",
+"desc": "Show switchport status, VLAN, duplex, speed, and type",
+"section": "Interface Verification"
+},
+{
+"cmd": "show interfaces <interface> switchport",
+"mode": "Privileged EXEC",
+"desc": "Show switchport admin/operational mode and Layer 2 details",
+"section": "Interface Verification"
+},
+{
+"cmd": "ping <destination>",
+"mode": "Host / IOS",
+"desc": "Send ICMP Echo Requests to test reachability",
+"section": "Host / Layer 3 Troubleshooting"
+},
+{
+"cmd": "traceroute <destination>",
+"mode": "IOS",
+"desc": "Trace the Layer 3 hop-by-hop path",
+"section": "Host / Layer 3 Troubleshooting"
+},
+{
+"cmd": "arp -a",
+"mode": "Windows / Linux",
+"desc": "View the host ARP table",
+"section": "Host / Layer 3 Troubleshooting"
+},
+{
+"cmd": "show arp",
+"mode": "Cisco IOS",
+"desc": "View ARP entries on a router/switch",
+"section": "Host / Layer 3 Troubleshooting"
+},
+{
+"cmd": "show mac address-table",
+"mode": "Privileged EXEC",
+"desc": "View the switch MAC address table",
+"section": "MAC Address Table"
+},
+{
+"cmd": "clear mac address-table dynamic",
+"mode": "Privileged EXEC",
+"desc": "Clear all dynamically learned MAC entries",
+"section": "MAC Address Table"
+},
+{
+"cmd": "clear mac address-table dynamic address <mac>",
+"mode": "Privileged EXEC",
+"desc": "Clear one dynamic MAC address entry",
+"section": "MAC Address Table"
+},
+{
+"cmd": "clear mac address-table dynamic interface <id>",
+"mode": "Privileged EXEC",
+"desc": "Clear dynamic MAC entries learned on an interface",
+"section": "MAC Address Table"
+},
+{
+"cmd": "show ip route",
+"mode": "Privileged EXEC",
+"desc": "Display the IPv4 routing table",
+"section": "Routing"
+},
+{
+"cmd": "show ip route <network>",
+"mode": "Privileged EXEC",
+"desc": "Show route entries related to a specific prefix",
+"section": "Routing"
+},
+{
+"cmd": "do show ip route",
+"mode": "Config modes",
+"desc": "Run show ip route from config mode",
+"section": "Routing"
+},
+{
+"cmd": "ip route <network> <subnet-mask> <next-hop-ip>",
+"mode": "Global config",
+"desc": "Static route using next-hop IP",
+"section": "Routing"
+},
+{
+"cmd": "ip route <network> <subnet-mask> <exit-interface>",
+"mode": "Global config",
+"desc": "Static route using exit interface",
+"section": "Routing"
+},
+{
+"cmd": "ip route <network> <subnet-mask> <exit-interface> <next-hop-ip>",
+"mode": "Global config",
+"desc": "Static route using exit interface and next-hop IP",
+"section": "Routing"
+},
+{
+"cmd": "ip route 0.0.0.0 0.0.0.0 <next-hop-ip>",
+"mode": "Global config",
+"desc": "Default route using next-hop IP",
+"section": "Routing"
+},
+{
+"cmd": "ip route 0.0.0.0 0.0.0.0 <exit-interface>",
+"mode": "Global config",
+"desc": "Default route using exit interface",
+"section": "Routing"
+},
+{
+"cmd": "ip route 0.0.0.0 0.0.0.0 <exit-interface> <next-hop-ip>",
+"mode": "Global config",
+"desc": "Default route using exit interface and next-hop IP",
+"section": "Routing"
+},
+{
+"cmd": "ip route <destination> <subnet-mask> <next-hop> <administrative-distance>",
+"mode": "Global config",
+"desc": "Static route with custom AD, often for floating static backup routes",
+"section": "Routing"
+},
+{
+"cmd": "ipv6 unicast-routing",
+"mode": "Global config",
+"desc": "Enable IPv6 unicast routing on router",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 enable",
+"mode": "Interface config",
+"desc": "Enable IPv6; auto link-local address only",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 address <prefix>/<len> eui-64",
+"mode": "Interface config",
+"desc": "Global prefix + EUI-64 interface ID from MAC",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 address <ipv6>/<len> anycast",
+"mode": "Interface config",
+"desc": "Assign an anycast address",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 address autoconfig",
+"mode": "Interface config",
+"desc": "SLAAC — learn prefix via NDP RA",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 route <dest>/<len> <next-hop>",
+"mode": "Global config",
+"desc": "Recursive IPv6 static route",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 route <dest>/<len> <interface> <next-hop>",
+"mode": "Global config",
+"desc": "Fully specified IPv6 static route",
+"section": "IPv6"
+},
+{
+"cmd": "ipv6 route <dest>/<len> … <ad>",
+"mode": "Global config",
+"desc": "IPv6 static route with custom AD (floating)",
+"section": "IPv6"
+},
+{
+"cmd": "access-list <number> deny host <ip>",
+"mode": "Global config",
+"desc": "Deny single host in standard ACL",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "access-list <number> permit any",
+"mode": "Global config",
+"desc": "Permit all sources in standard ACL",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "access-list <number> remark <text>",
+"mode": "Global config",
+"desc": "Comment on numbered ACL",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "ip access-list resequence <id> <start> <increment>",
+"mode": "Global config",
+"desc": "Renumber ACL sequence numbers",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "no <sequence-number>",
+"mode": "ACL config mode",
+"desc": "Delete one ACE by sequence",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "show access-lists",
+"mode": "Privileged EXEC",
+"desc": "Display ACLs and match counters",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "show ip access-lists",
+"mode": "Privileged EXEC",
+"desc": "Display IPv4 ACLs",
+"section": "Access Control Lists (IPv4)"
+},
+{
+"cmd": "router rip",
+"mode": "Global config",
+"desc": "Enter RIP router configuration mode",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "version 2",
+"mode": "RIP config",
+"desc": "Use RIPv2",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "no auto-summary",
+"mode": "RIP / EIGRP config",
+"desc": "Disable automatic classful summarization",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "network <classful-network>",
+"mode": "RIP config",
+"desc": "Activate RIP on interfaces whose IP addresses match the classful network",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "passive-interface <interface>",
+"mode": "RIP / EIGRP / OSPF config",
+"desc": "Stop sending routing updates/messages out an interface while still advertising the interface prefix",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "default-information originate",
+"mode": "RIP / OSPF config",
+"desc": "Advertise a default route into a dynamic routing protocol",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "maximum-paths <1-32>",
+"mode": "RIP config",
+"desc": "Set the maximum number of equal-cost RIP paths used for ECMP",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "distance <administrative-distance>",
+"mode": "RIP config",
+"desc": "Change RIP's administrative distance",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "router eigrp <as-number>",
+"mode": "Global config",
+"desc": "Enter EIGRP router configuration mode for an autonomous system",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "network <network>",
+"mode": "EIGRP config",
+"desc": "Activate EIGRP on interfaces matching the classful network",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "network <network> <wildcard-mask>",
+"mode": "EIGRP config",
+"desc": "Activate EIGRP on interfaces matching the network and wildcard mask",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "eigrp router-id <router-id>",
+"mode": "EIGRP config",
+"desc": "Manually configure the EIGRP router ID",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip protocols",
+"mode": "Privileged EXEC",
+"desc": "Show routing protocol details, including networks, passive interfaces, timers, maximum paths, AD, and routing sources",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "router ospf <process-id>",
+"mode": "Global config",
+"desc": "Enter OSPF router configuration mode; process ID is locally significant",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "network <network> <wildcard-mask> area <area-id>",
+"mode": "OSPF config",
+"desc": "Activate OSPF on matching interfaces and place them in the specified area",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "router-id <router-id>",
+"mode": "OSPF config",
+"desc": "Manually configure the OSPF router ID",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "clear ip ospf process",
+"mode": "Privileged EXEC",
+"desc": "Restart OSPF so changes such as router ID, DR/BDR election, or process changes can take effect",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "auto-cost reference-bandwidth <megabits-per-second>",
+"mode": "OSPF config",
+"desc": "Change the reference bandwidth used to calculate OSPF interface cost",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf cost <1-65535>",
+"mode": "Interface config",
+"desc": "Manually set OSPF cost on an interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "bandwidth <kilobits-per-second>",
+"mode": "Interface config",
+"desc": "Change the interface bandwidth value used by OSPF metric calculation without changing actual speed",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf <process-id> area <area-id>",
+"mode": "Interface config",
+"desc": "Enable OSPF directly on an interface and place it in an area",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "passive-interface default",
+"mode": "OSPF config",
+"desc": "Make all OSPF interfaces passive by default",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "no passive-interface <interface>",
+"mode": "OSPF config",
+"desc": "Disable passive mode on an interface so it can form OSPF adjacencies",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip ospf interface",
+"mode": "Privileged EXEC",
+"desc": "Show detailed OSPF interface information including cost, timers, DR/BDR, and neighbor count",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip ospf interface <interface>",
+"mode": "Privileged EXEC",
+"desc": "Show detailed OSPF information for a specific interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip ospf interface brief",
+"mode": "Privileged EXEC",
+"desc": "Show a brief summary of OSPF-enabled interfaces, costs, states, and neighbor counts",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip ospf neighbor",
+"mode": "Privileged EXEC",
+"desc": "Show OSPF neighbors, state, dead time, address, and local interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf priority <0-255>",
+"mode": "Interface config",
+"desc": "Set OSPF interface priority for DR/BDR election; priority 0 prevents DR/BDR election on that interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf network <network-type>",
+"mode": "Interface config",
+"desc": "Manually set the OSPF network type on an interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf hello-interval <seconds>",
+"mode": "Interface config",
+"desc": "Set the OSPF Hello interval; must match with neighbors",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf dead-interval <seconds>",
+"mode": "Interface config",
+"desc": "Set the OSPF Dead interval; must match with neighbors",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf authentication-key <password>",
+"mode": "Interface config",
+"desc": "Configure a simple OSPF authentication key",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "ip ospf authentication",
+"mode": "Interface config",
+"desc": "Enable OSPF authentication on an interface",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "shutdown",
+"mode": "OSPF config",
+"desc": "Shut down the OSPF process",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "no router-id",
+"mode": "OSPF config",
+"desc": "Remove the manually configured OSPF router ID",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show ip ospf database",
+"mode": "Privileged EXEC",
+"desc": "Show the OSPF LSDB and LSA types",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "interface s2/0",
+"mode": "Global config",
+"desc": "Enter serial interface configuration mode for s2/0",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "clock rate <bits-per-second>",
+"mode": "Serial interface config",
+"desc": "Set serial clock rate on the DCE side",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "encapsulation ppp",
+"mode": "Serial interface config",
+"desc": "Configure PPP encapsulation; must match on both ends",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "show controllers <serial-interface>",
+"mode": "Privileged EXEC",
+"desc": "Show serial controller details, including DCE/DTE role",
+"section": "Dynamic Routing Protocol Configuration"
+},
+{
+"cmd": "standby ?",
+"mode": "Interface config",
+"desc": "Show HSRP command options",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "standby version 2",
+"mode": "Interface config",
+"desc": "Configure HSRP version 2 on the interface",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "standby <group-number> ip <virtual-ip>",
+"mode": "Interface config",
+"desc": "Configure the HSRP virtual IP address for a group",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "standby <group-number> priority <priority>",
+"mode": "Interface config",
+"desc": "Set HSRP priority; higher priority is preferred for active router election",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "standby <group-number> preempt",
+"mode": "Interface config",
+"desc": "Allow the router to reclaim the active role when it has the better priority",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "show standby",
+"mode": "Privileged EXEC",
+"desc": "Show HSRP groups, virtual IP, active/standby routers, priority, timers, and state",
+"section": "First-Hop Redundancy"
+},
+{
+"cmd": "vlan <id>",
+"mode": "Global config",
+"desc": "Enter VLAN submode and create the VLAN if needed",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "name <name>",
+"mode": "VLAN config",
+"desc": "Set the VLAN name",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "switchport mode access",
+"mode": "Interface config",
+"desc": "Force access mode for one VLAN",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "switchport access vlan <id>",
+"mode": "Interface config",
+"desc": "Assign access port to a VLAN",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "show vlan brief",
+"mode": "Privileged EXEC",
+"desc": "Show VLAN database and access-port membership",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "do show vlan brief",
+"mode": "Config modes",
+"desc": "Show VLAN summary from config mode",
+"section": "VLANs and Access Ports"
+},
+{
+"cmd": "switchport mode trunk",
+"mode": "Interface config",
+"desc": "Force trunk mode",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk encapsulation dot1q",
+"mode": "Interface config",
+"desc": "Set trunk encapsulation to 802.1Q",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk native vlan <id>",
+"mode": "Interface config",
+"desc": "Set the native VLAN on a trunk",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan <list>",
+"mode": "Interface config",
+"desc": "Replace allowed VLAN list",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan add <list>",
+"mode": "Interface config",
+"desc": "Add VLANs to the current allowed list",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan remove <list>",
+"mode": "Interface config",
+"desc": "Remove VLANs from the current allowed list",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan all",
+"mode": "Interface config",
+"desc": "Allow all VLANs",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan except <list>",
+"mode": "Interface config",
+"desc": "Allow all VLANs except listed VLANs",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "switchport trunk allowed vlan none",
+"mode": "Interface config",
+"desc": "Block all VLANs on the trunk",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "show interfaces trunk",
+"mode": "Privileged EXEC",
+"desc": "Verify trunk mode, encapsulation, native VLAN, and allowed VLANs",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "interface g0/0.<vlan>",
+"mode": "Global config",
+"desc": "Create/enter a router subinterface for ROAS",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "encapsulation dot1q <vlan-id>",
+"mode": "Subinterface config",
+"desc": "Bind subinterface to a VLAN tag",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "encapsulation dot1q <vlan-id> native",
+"mode": "Subinterface config",
+"desc": "Treat subinterface as the native VLAN",
+"section": "Trunks, ROAS, and Native VLAN"
+},
+{
+"cmd": "ip routing",
+"mode": "Global config",
+"desc": "Enable IPv4 routing on a multilayer switch",
+"section": "Layer 3 Switch and SVIs"
+},
+{
+"cmd": "no switchport",
+"mode": "Interface config",
+"desc": "Convert switchport to routed port",
+"section": "Layer 3 Switch and SVIs"
+},
+{
+"cmd": "interface vlan <id>",
+"mode": "Global config",
+"desc": "Create/enter an SVI",
+"section": "Layer 3 Switch and SVIs"
+},
+{
+"cmd": "switchport mode dynamic auto",
+"mode": "Interface config",
+"desc": "Passive DTP mode; trunks if the other side actively negotiates",
+"section": "DTP and VTP"
+},
+{
+"cmd": "switchport mode dynamic desirable",
+"mode": "Interface config",
+"desc": "Active DTP mode; tries to form a trunk",
+"section": "DTP and VTP"
+},
+{
+"cmd": "switchport nonegotiate",
+"mode": "Interface config",
+"desc": "Disable DTP negotiation",
+"section": "DTP and VTP"
+},
+{
+"cmd": "switchport trunk encapsulation negotiate",
+"mode": "Interface config",
+"desc": "Let switches negotiate trunk encapsulation",
+"section": "DTP and VTP"
+},
+{
+"cmd": "vtp mode server",
+"mode": "Global config",
+"desc": "Set VTP server mode",
+"section": "DTP and VTP"
+},
+{
+"cmd": "vtp mode client",
+"mode": "Global config",
+"desc": "Set VTP client mode",
+"section": "DTP and VTP"
+},
+{
+"cmd": "vtp mode transparent",
+"mode": "Global config",
+"desc": "Set VTP transparent mode and reset revision to 0",
+"section": "DTP and VTP"
+},
+{
+"cmd": "vtp domain <name>",
+"mode": "Global config",
+"desc": "Set VTP domain; changing domain resets revision to 0",
+"section": "DTP and VTP"
+},
+{
+"cmd": "vtp version <number>",
+"mode": "Global config",
+"desc": "Set VTP version",
+"section": "DTP and VTP"
+},
+{
+"cmd": "show vtp status",
+"mode": "Privileged EXEC",
+"desc": "Show VTP mode, domain, version, VLAN count, and revision",
+"section": "DTP and VTP"
+},
+{
+"cmd": "show spanning-tree",
+"mode": "Privileged EXEC",
+"desc": "Show STP root bridge, port roles, states, costs, and inconsistent states",
+"section": "STP"
+},
+{
+"cmd": "show spanning-tree detail",
+"mode": "Privileged EXEC",
+"desc": "Show detailed STP timers, BPDU activity, topology changes, and per-interface details",
+"section": "STP"
+},
+{
+"cmd": "show spanning-tree summary",
+"mode": "Privileged EXEC",
+"desc": "Show STP summary by VLAN, including how many interfaces are in each STP state",
+"section": "STP"
+},
+{
+"cmd": "show spanning-tree interface <interface> detail",
+"mode": "Privileged EXEC",
+"desc": "Show detailed STP information for a specific interface, including PortFast/edge or Loop Guard state",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree mode ?",
+"mode": "Global config",
+"desc": "Show available STP mode options",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree mode <option>",
+"mode": "Global config",
+"desc": "Set STP mode, such as mst, pvst, or rapid-pvst",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree mode pvst",
+"mode": "Global config",
+"desc": "Configure PVST mode",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree mode rapid-pvst",
+"mode": "Global config",
+"desc": "Configure Rapid PVST+ mode",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree extend system-id",
+"mode": "Global config",
+"desc": "Enable extended system ID so VLAN ID is included in bridge priority",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree vlan <vlan-id> priority <priority>",
+"mode": "Global config",
+"desc": "Manually set STP priority for a VLAN",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree vlan <vlan-id> root primary",
+"mode": "Global config",
+"desc": "Make this switch the primary root for a VLAN",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree vlan <vlan-id> root secondary",
+"mode": "Global config",
+"desc": "Make this switch the secondary root for a VLAN",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast",
+"mode": "Interface config",
+"desc": "Enable PortFast / RSTP edge behavior on an end-host interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast disable",
+"mode": "Interface config",
+"desc": "Disable PortFast on an interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast default",
+"mode": "Global config",
+"desc": "Enable PortFast on all access ports",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast trunk",
+"mode": "Interface config",
+"desc": "Enable PortFast on a trunk connected to a single end device, such as a virtualization server or ROAS router",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree bpduguard enable",
+"mode": "Interface config",
+"desc": "Enable BPDU Guard on an interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree bpduguard disable",
+"mode": "Interface config",
+"desc": "Disable BPDU Guard on an interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast bpduguard default",
+"mode": "Global config",
+"desc": "Enable BPDU Guard globally on PortFast-enabled interfaces",
+"section": "STP"
+},
+{
+"cmd": "show errdisable recovery",
+"mode": "Privileged EXEC",
+"desc": "Show ErrDisable Recovery causes, timer status, interval, and interfaces waiting for recovery",
+"section": "STP"
+},
+{
+"cmd": "errdisable recovery interval <seconds>",
+"mode": "Global config",
+"desc": "Change ErrDisable Recovery timer interval",
+"section": "STP"
+},
+{
+"cmd": "errdisable recovery cause <cause>",
+"mode": "Global config",
+"desc": "Enable automatic recovery for a specific err-disable cause",
+"section": "STP"
+},
+{
+"cmd": "errdisable recovery cause bpduguard",
+"mode": "Global config",
+"desc": "Enable automatic recovery for BPDU Guard violations",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree bpdufilter enable",
+"mode": "Interface config",
+"desc": "Enable BPDU Filter on an interface; suppresses/ignores BPDUs and disables STP behavior on that port",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree bpdufilter disable",
+"mode": "Interface config",
+"desc": "Disable BPDU Filter on an interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree portfast bpdufilter default",
+"mode": "Global config",
+"desc": "Enable BPDU Filter by default on PortFast-enabled ports",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree guard root",
+"mode": "Interface config",
+"desc": "Enable Root Guard on an interface; blocks the port if it receives superior BPDUs",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree guard loop",
+"mode": "Interface config",
+"desc": "Enable Loop Guard on an interface",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree loopguard default",
+"mode": "Global config",
+"desc": "Enable Loop Guard globally by default",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree guard none",
+"mode": "Interface config",
+"desc": "Disable interface-specific STP guard behavior on a port",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree link-type point-to-point",
+"mode": "Interface config",
+"desc": "Manually set RSTP link type to point-to-point",
+"section": "STP"
+},
+{
+"cmd": "spanning-tree link-type shared",
+"mode": "Interface config",
+"desc": "Manually set RSTP link type to shared",
+"section": "STP"
+},
+{
+"cmd": "show etherchannel load-balance",
+"mode": "Privileged EXEC",
+"desc": "Display current EtherChannel load-balancing method",
+"section": "EtherChannel"
+},
+{
+"cmd": "port-channel load-balance <mode>",
+"mode": "Global config",
+"desc": "Configure EtherChannel load-balancing method",
+"section": "EtherChannel"
+},
+{
+"cmd": "port-channel load-balance src-dst-mac",
+"mode": "Global config",
+"desc": "Load balance using source XOR destination MAC address",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode <mode>",
+"mode": "Interface config",
+"desc": "Add interface to an EtherChannel using PAgP, LACP, or static mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode auto",
+"mode": "Interface config",
+"desc": "PAgP passive mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode desirable",
+"mode": "Interface config",
+"desc": "PAgP active negotiation mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode passive",
+"mode": "Interface config",
+"desc": "LACP passive mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode active",
+"mode": "Interface config",
+"desc": "LACP active negotiation mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-group <number> mode on",
+"mode": "Interface config",
+"desc": "Static EtherChannel with no negotiation protocol",
+"section": "EtherChannel"
+},
+{
+"cmd": "channel-protocol lacp",
+"mode": "Interface config",
+"desc": "Manually set LACP as the EtherChannel negotiation protocol",
+"section": "EtherChannel"
+},
+{
+"cmd": "interface port-channel <number>",
+"mode": "Global config",
+"desc": "Enter the logical Port-channel interface",
+"section": "EtherChannel"
+},
+{
+"cmd": "interface range <range>",
+"mode": "Global config",
+"desc": "Confvlanigure multiple member interfaces at once",
+"section": "EtherChannel"
+},
+{
+"cmd": "switchport trunk encapsulation dot1q",
+"mode": "Interface config",
+"desc": "Set trunk encapsulation to 802.1Q",
+"section": "EtherChannel"
+},
+{
+"cmd": "switchport mode trunk",
+"mode": "Interface config",
+"desc": "Configure the Port-channel/member links as trunks",
+"section": "EtherChannel"
+},
+{
+"cmd": "no switchport",
+"mode": "Interface config",
+"desc": "Convert physical/member interfaces or Port-channel to Layer 3 routed mode",
+"section": "EtherChannel"
+},
+{
+"cmd": "ip address <ip> <mask>",
+"mode": "Interface config",
+"desc": "Assign IP address to a Layer 3 Port-channel",
+"section": "EtherChannel"
+},
+{
+"cmd": "show etherchannel summary",
+"mode": "Privileged EXEC",
+"desc": "Display EtherChannel summary, including Port-channel state and member flags",
+"section": "EtherChannel"
+},
+{
+"cmd": "show etherchannel port-channel",
+"mode": "Privileged EXEC",
+"desc": "Display detailed Port-channel information, including protocol and member count",
+"section": "EtherChannel"
+},
+{
+"cmd": "show interfaces trunk",
+"mode": "Privileged EXEC",
+"desc": "Verify trunking state of Layer 2 Port-channel interfaces",
+"section": "EtherChannel"
+},
+{
+"cmd": "show clock",
+"mode": "Privileged EXEC",
+"desc": "View the software clock; * prefix = not authoritative",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "show clock detail",
+"mode": "Privileged EXEC",
+"desc": "View clock with time source info",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "show calendar",
+"mode": "Privileged EXEC",
+"desc": "View the hardware clock",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "clock update-calendar",
+"mode": "Privileged EXEC",
+"desc": "Sync hardware calendar to match software clock",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "clock read-calendar",
+"mode": "Privileged EXEC",
+"desc": "Sync software clock to match hardware calendar",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "clock timezone name hours-offset [minutes-offset]",
+"mode": "Global config",
+"desc": "Set device time zone",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "clock summer-time recurring name start end [offset]",
+"mode": "Global config",
+"desc": "Configure recurring daylight saving time",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp server ip-address [prefer]",
+"mode": "Global config",
+"desc": "Configure NTP server (client/static-client mode)",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp peer ip-address",
+"mode": "Global config",
+"desc": "Configure symmetric active (peering) with same-stratum device",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp master [stratum]",
+"mode": "Global config",
+"desc": "Configure device as NTP master; default stratum = 8",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp source interface",
+"mode": "Global config",
+"desc": "Set source interface for outgoing NTP packets",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp update-calendar",
+"mode": "Global config",
+"desc": "Keep hardware calendar in sync with NTP-learned time",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp authenticate",
+"mode": "Global config",
+"desc": "Enable NTP authentication",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp authentication-key num md5 key",
+"mode": "Global config",
+"desc": "Create an NTP authentication key",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp trusted-key num",
+"mode": "Global config",
+"desc": "Mark a key as trusted (required step)",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp server ip-address key num",
+"mode": "Global config",
+"desc": "Client — authenticate NTP server with a key",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "ntp peer ip-address key num",
+"mode": "Global config",
+"desc": "Peer — authenticate NTP peer with a key",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "show ntp associations",
+"mode": "Privileged EXEC",
+"desc": "View configured NTP servers/peers and sync status (* = active peer)",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "show ntp status",
+"mode": "Privileged EXEC",
+"desc": "View sync state, own stratum level, and reference clock address",
+"section": "NTP — Network Time Protocol"
+},
+{
+"cmd": "show cdp",
+"mode": "Privileged EXEC",
+"desc": "CDP timer, holdtime, and version status",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show cdp traffic",
+"mode": "Privileged EXEC",
+"desc": "CDP packets sent/received with version breakdown",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show cdp interface [interface]",
+"mode": "Privileged EXEC",
+"desc": "Per-interface CDP status and summary counts",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show cdp neighbors",
+"mode": "Privileged EXEC",
+"desc": "CDP neighbor table (Device ID, Intf, Holdtime, Capability, Platform, Port ID)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show cdp neighbors detail",
+"mode": "Privileged EXEC",
+"desc": "Full neighbor info: IP address, IOS version, VTP, native VLAN, duplex",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show cdp entry <hostname>",
+"mode": "Privileged EXEC",
+"desc": "Detail output for a single CDP neighbor",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "[no] cdp run",
+"mode": "Global config",
+"desc": "Enable/disable CDP globally (default: enabled)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "[no] cdp enable",
+"mode": "Interface config",
+"desc": "Enable/disable CDP on interface (default: enabled)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "cdp timer <seconds>",
+"mode": "Global config",
+"desc": "Set CDP message send interval (default: 60s)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "cdp holdtime <seconds>",
+"mode": "Global config",
+"desc": "Set CDP neighbor holdtime (default: 180s)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "[no] cdp advertise-v2",
+"mode": "Global config",
+"desc": "Enable/disable CDPv2 (default: v2 enabled)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp",
+"mode": "Privileged EXEC",
+"desc": "Global LLDP status and timers (send/holdtime/reinit)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp traffic",
+"mode": "Privileged EXEC",
+"desc": "LLDP frames sent/received",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp interface",
+"mode": "Privileged EXEC",
+"desc": "Per-interface Tx/Rx enabled state and current state",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp neighbors",
+"mode": "Privileged EXEC",
+"desc": "LLDP neighbor table (B=Bridge capability code for switch)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp neighbors detail",
+"mode": "Privileged EXEC",
+"desc": "Full info: system vs enabled capabilities, OS version, countdown holdtime",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "show lldp entry <hostname>",
+"mode": "Privileged EXEC",
+"desc": "Detail output for a single LLDP neighbor",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp run",
+"mode": "Global config",
+"desc": "Enable LLDP globally (disabled by default)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "no lldp run",
+"mode": "Global config",
+"desc": "Disable LLDP globally",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp transmit",
+"mode": "Interface config",
+"desc": "Enable LLDP TX on interface",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp receive",
+"mode": "Interface config",
+"desc": "Enable LLDP RX on interface",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp timer <seconds>",
+"mode": "Global config",
+"desc": "Set LLDP message send interval (default: 30s)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp holdtime <seconds>",
+"mode": "Global config",
+"desc": "Set LLDP neighbor holdtime (default: 120s)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "lldp reinit <seconds>",
+"mode": "Global config",
+"desc": "Set LLDP reinitialization delay (default: 2s)",
+"section": "CDP & LLDP"
+},
+{
+"cmd": "ip dns server",
+"mode": "Global config",
+"desc": "Enable the router to act as a DNS server",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ip host <hostname> <ip-address>",
+"mode": "Global config",
+"desc": "Add a static hostname→IP mapping to the host table",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ip name-server <ip-address>",
+"mode": "Global config",
+"desc": "Configure upstream DNS server for unknown entries",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ip domain lookup",
+"mode": "Global config",
+"desc": "Enable DNS queries on the router (default on; old: ip domain-lookup)",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ip domain name <domain>",
+"mode": "Global config",
+"desc": "Set default domain appended to bare hostnames (old: ip domain-name)",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "show hosts",
+"mode": "Privileged EXEC",
+"desc": "View static (perm) and DNS-cached (temp) host entries",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ipconfig /all",
+"mode": "Windows",
+"desc": "Show full IP config including DNS server, DHCP status, and lease info",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "nslookup <name>",
+"mode": "Windows",
+"desc": "Query DNS server for name→IP resolution",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ipconfig /displaydns",
+"mode": "Windows",
+"desc": "View local DNS cache",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ipconfig /flushdns",
+"mode": "Windows",
+"desc": "Clear local DNS cache",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ping <name> -n <count>",
+"mode": "Windows",
+"desc": "Ping by hostname; triggers DNS lookup if no cache entry",
+"section": "DNS — Domain Name System"
+},
+{
+"cmd": "ipconfig /release",
+"mode": "Windows",
+"desc": "Release DHCP lease; sends DHCP Release message to server",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "ipconfig /renew",
+"mode": "Windows",
+"desc": "Request new DHCP lease; triggers full DORA process",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "ip dhcp excluded-address <low> <high>",
+"mode": "Global config",
+"desc": "Exclude address range from pool — not assigned to clients",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "ip dhcp pool <name>",
+"mode": "Global config",
+"desc": "Create named DHCP pool; enter DHCP config mode",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "default-router <ip>",
+"mode": "DHCP config",
+"desc": "Default gateway advertised to clients",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "dns-server <ip>",
+"mode": "DHCP config",
+"desc": "DNS server advertised to clients",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "domain-name <name>",
+"mode": "DHCP config",
+"desc": "Domain name advertised to clients",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "lease <days> <hours> <minutes>",
+"mode": "DHCP config",
+"desc": "Set lease duration",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "lease infinite",
+"mode": "DHCP config",
+"desc": "Assign leases with no expiry (not recommended)",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "show ip dhcp binding",
+"mode": "Privileged EXEC",
+"desc": "View all active leases: IP, MAC, expiry, binding type",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "ip helper-address <server-ip>",
+"mode": "Interface config",
+"desc": "Configure relay agent; forwards DHCP broadcasts as unicast to this IP",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "ip address dhcp",
+"mode": "Interface config",
+"desc": "Configure router interface to learn its IP via DHCP",
+"section": "DHCP — Dynamic Host Configuration Protocol"
+},
+{
+"cmd": "snmp-server contact <text>",
+"mode": "Global config",
+"desc": "Set optional contact information for the device",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "snmp-server location <text>",
+"mode": "Global config",
+"desc": "Set optional physical location of the device",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "snmp-server community <string> ro",
+"mode": "Global config",
+"desc": "Create a read-only community string (password) — no Set messages",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "snmp-server community <string> rw",
+"mode": "Global config",
+"desc": "Create a read/write community string — Set messages allowed",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "snmp-server enable traps snmp linkdown linkup",
+"mode": "Global config",
+"desc": "Enable interface up/down Trap notifications",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "snmp-server enable traps config",
+"mode": "Global config",
+"desc": "Enable configuration-change Trap notifications",
+"section": "SNMP — Simple Network Management Protocol"
+},
+{
+"cmd": "logging console <level>",
+"mode": "Global config",
+"desc": "Set logging level for the console line",
+"section": "Syslog"
+},
+{
+"cmd": "logging monitor <level>",
+"mode": "Global config",
+"desc": "Set logging level for the VTY lines (Telnet/SSH); also needs terminal monitor per session",
+"section": "Syslog"
+},
+{
+"cmd": "logging buffered [size] <level>",
+"mode": "Global config",
+"desc": "Log to the RAM buffer (optional size in bytes)",
+"section": "Syslog"
+},
+{
+"cmd": "logging <server-ip>",
+"mode": "Global config",
+"desc": "Send Syslog messages to an external server (identical commands)",
+"section": "Syslog"
+},
+{
+"cmd": "logging trap <level>",
+"mode": "Global config",
+"desc": "Set the logging level sent to the external server",
+"section": "Syslog"
+},
+{
+"cmd": "terminal monitor",
+"mode": "Privileged EXEC",
+"desc": "Display Syslog messages over Telnet/SSH — re-run each session",
+"section": "Syslog"
+},
+{
+"cmd": "logging synchronous",
+"mode": "Line config",
+"desc": "Reprint an interrupted command on a new line",
+"section": "Syslog"
+},
+{
+"cmd": "service sequence-numbers",
+"mode": "Global config",
+"desc": "Add sequence numbers to messages",
+"section": "Syslog"
+},
+{
+"cmd": "show logging",
+"mode": "Privileged EXEC",
+"desc": "View messages stored in the logging buffer",
+"section": "Syslog"
+},
+{
+"cmd": "line console 0",
+"mode": "Global config",
+"desc": "Enter console line config (only one, always 0)",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "login",
+"mode": "Line config",
+"desc": "Require the line password to access the CLI",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "login local",
+"mode": "Line config",
+"desc": "Require a configured username + password",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "exec-timeout <min> <sec>",
+"mode": "Line config",
+"desc": "Auto-logout after inactivity",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "interface vlan <id>",
+"mode": "Global config",
+"desc": "Enter the SVI for the management IP",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "ip default-gateway <ip>",
+"mode": "Global config",
+"desc": "Default gateway for an L2 switch (no routing table)",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "line vty 0 15",
+"mode": "Global config",
+"desc": "Configure all 16 VTY lines",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "access-class <acl> in",
+"mode": "Line config",
+"desc": "Apply an ACL to restrict who can connect to the VTY lines",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "ip domain name <name>",
+"mode": "Global config",
+"desc": "Set DNS domain name (needed to name RSA keys)",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "crypto key generate rsa [modulus <bits>]",
+"mode": "Global config",
+"desc": "Generate RSA keys (≥768 bits for SSHv2)",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "ip ssh version 2",
+"mode": "Global config",
+"desc": "Restrict to SSHv2 (recommended)",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "show ip ssh",
+"mode": "Privileged EXEC",
+"desc": "Show SSH supported/enabled state and version",
+"section": "SSH, Telnet & Remote Management"
+},
+{
+"cmd": "ssh -l <user> <ip>",
+"mode": "PC / EXEC",
+"desc": "Connect to a device via SSH",
+"section": "SSH, Telnet & Remote Management"
+}
+]

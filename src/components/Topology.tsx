@@ -1,302 +1,330 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DeviceState, Link } from '../engine/types';
-import { maskBits } from '../engine/topology';
+import { maskBits, shortIf } from '../engine/net';
+import { ifStatus, linkUp, isLogical, isPo } from '../engine/topology';
 
-const short = (n: string) =>
-  n
-    .replace('GigabitEthernet', 'g')
-    .replace('FastEthernet', 'f')
-    .replace('Port-channel', 'po')
-    .replace('Tunnel', 'tun');
+import { autoLayout, labWidth, W as FULL_W, type Pos, type Tool } from './layout';
 
-const VIRTUAL_IF = /^(Vlan|Port-channel|Tunnel|Loopback)/;
-
-interface Props {
-  devices: Record<string, DeviceState>;
-  links: Link[];
-  interactive?: boolean;
-  onConnect?: (aDev: string, aIf: string, bDev: string, bIf: string) => void;
-}
-
-const W = 640;
-const TOP = 42;
-const ROW_GAP = 78;
-
-/** Tiered layout: routers on top, switches in the middle, end devices (PCs) on the
- *  bottom — rows collapse when a tier has no devices. */
-function layout(devices: Record<string, DeviceState>): {
-  pos: Map<string, { x: number; y: number }>;
-  H: number;
-} {
-  const kinds: DeviceState['kind'][] = ['router', 'switch', 'pc'];
-  const rows = kinds
-    .map((k) => Object.values(devices).filter((d) => d.kind === k).map((d) => d.id))
-    .filter((r) => r.length > 0);
-  const pos = new Map<string, { x: number; y: number }>();
-  rows.forEach((row, ri) => {
-    row.forEach((id, i) => {
-      pos.set(id, { x: (W * (i + 1)) / (row.length + 1), y: TOP + ri * ROW_GAP });
-    });
-  });
-  const H = rows.length ? TOP + (rows.length - 1) * ROW_GAP + 48 : 110;
-  return { pos, H };
-}
+const short = (n: string) => shortIf(n).replace('Gi', 'g').replace('Fa', 'f').replace('Po', 'po');
 
 function freePorts(dev: DeviceState, links: Link[]): string[] {
   return Object.keys(dev.interfaces).filter(
-    (n) =>
-      !VIRTUAL_IF.test(n) &&
-      !links.some((l) => (l.a[0] === dev.id && l.a[1] === n) || (l.b[0] === dev.id && l.b[1] === n)),
+    (n) => !isLogical(n) && !isPo(n) && !links.some((l) => (l.a[0] === dev.id && l.a[1] === n) || (l.b[0] === dev.id && l.b[1] === n)),
   );
 }
 
 function peerOf(links: Link[], devId: string, ifName: string): [string, string] | null {
   for (const l of links) {
-    if (l.a[0] === devId && l.a[1] === ifName) return [l.b[0], l.b[1]];
-    if (l.b[0] === devId && l.b[1] === ifName) return [l.a[0], l.a[1]];
+    if (l.a[0] === devId && l.a[1] === ifName) return l.b;
+    if (l.b[0] === devId && l.b[1] === ifName) return l.a;
   }
   return null;
 }
 
-/** Live diagram: routers/switches/PCs in tiers, one line per cable (parallel cables
- *  offset), hover a node for its interface details, and — when interactive —
- *  click node → click node → pick ports to run a cable. */
-export default function Topology({ devices, links, interactive, onConnect }: Props) {
-  const [from, setFrom] = useState<string | null>(null);
-  const [to, setTo] = useState<string | null>(null);
-  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
-  const [selA, setSelA] = useState('');
-  const [selB, setSelB] = useState('');
-  const [hover, setHover] = useState<{ id: string; x: number; y: number; flip: boolean } | null>(
-    null,
-  );
-  const wrapRef = useRef<HTMLDivElement>(null);
+/** Best default port for a new cable: gig uplinks between infrastructure, fast ports to hosts. */
+function suggestPort(dev: DeviceState, other: DeviceState, links: Link[]): string {
+  const free = freePorts(dev, links);
+  if (dev.kind === 'switch' && other.kind !== 'pc') return free.find((n) => n.startsWith('Gigabit')) ?? free[0] ?? '';
+  return free[0] ?? '';
+}
 
-  const ids = Object.keys(devices);
-  const { pos, H } = layout(devices);
+interface Props {
+  devices: Record<string, DeviceState>;
+  links: Link[];
+  /** stored positions (sandbox); devices without one are auto-placed */
+  positions?: Pos;
+  editable?: boolean;
+  tool?: Tool;
+  height?: number;
+  activeDev?: string;
+  onMove?: (id: string, x: number, y: number) => void;
+  onConnect?: (aDev: string, aIf: string, bDev: string, bIf: string) => void;
+  onDisconnect?: (link: Link) => void;
+  onSelect?: (id: string) => void;
+}
+
+export default function Topology({ devices, links, positions, editable, tool = 'move', height, activeDev, onMove, onConnect, onDisconnect, onSelect }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{ id: string; dx: number; dy: number; moved: boolean; x: number; y: number } | null>(null);
+  const [wire, setWire] = useState<{ from: string; x: number; y: number } | null>(null);
+  const [dialog, setDialog] = useState<{ a: string; b: string; pa: string; pb: string } | null>(null);
+  const [selLink, setSelLink] = useState<number | null>(null);
+  const [hover, setHover] = useState<{ id: string; x: number; y: number; flip: boolean } | null>(null);
+
+  const W = editable ? FULL_W : labWidth(devices);
+  const auto = autoLayout(devices, positions ?? {}, W);
+  const pos: Pos = { ...auto.pos };
+  if (drag?.moved) pos[drag.id] = { x: drag.x, y: drag.y };
+  const H = height ?? Math.max(auto.height, 160);
+  const world = { devices, links };
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cancel();
+      if (e.key === 'Escape') {
+        setWire(null);
+        setDialog(null);
+        setSelLink(null);
+      }
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []);
 
-  function cancel() {
-    setFrom(null);
-    setTo(null);
-    setMouse(null);
-    setSelA('');
-    setSelB('');
-  }
+  const toSvg = (e: { clientX: number; clientY: number }) => {
+    const r = svgRef.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  };
+  const nodeAt = (x: number, y: number, except?: string) =>
+    Object.keys(pos).find((id) => id !== except && Math.hypot(pos[id].x - x, pos[id].y - y) < 34);
 
-  function clickNode(id: string) {
-    if (!interactive) return;
-    if (!from) {
-      setFrom(id);
+  function down(e: React.PointerEvent, id: string) {
+    e.stopPropagation();
+    setHover(null);
+    setSelLink(null);
+    const p = toSvg(e);
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    if (editable && tool === 'cable') {
+      setWire({ from: id, x: p.x, y: p.y });
       return;
     }
-    if (id === from) {
-      cancel();
-      return;
+    setDrag({ id, dx: p.x - pos[id].x, dy: p.y - pos[id].y, moved: false, x: pos[id].x, y: pos[id].y });
+  }
+  function move(e: React.PointerEvent) {
+    const p = toSvg(e);
+    if (wire) setWire({ ...wire, x: p.x, y: p.y });
+    if (drag) {
+      const x = Math.min(W - 30, Math.max(30, p.x - drag.dx));
+      const y = Math.min(H - 30, Math.max(25, p.y - drag.dy));
+      const moved = drag.moved || Math.hypot(x - pos[drag.id].x, y - pos[drag.id].y) > 4;
+      setDrag({ ...drag, x, y, moved });
     }
-    if (!to) {
-      const fa = freePorts(devices[from], links);
-      const fb = freePorts(devices[id], links);
-      if (!fa.length || !fb.length) {
-        cancel();
-        return;
+  }
+  function up(e: React.PointerEvent) {
+    if (wire) {
+      const p = toSvg(e);
+      const target = nodeAt(p.x, p.y, wire.from);
+      if (target) {
+        const a = devices[wire.from];
+        const b = devices[target];
+        const pa = suggestPort(a, b, links);
+        const pb = suggestPort(b, a, links);
+        if (pa && pb) setDialog({ a: a.id, b: b.id, pa, pb });
       }
-      setTo(id);
-      setSelA(fa[0]);
-      setSelB(fb[0]);
+      setWire(null);
+    }
+    if (drag) {
+      if (drag.moved) onMove?.(drag.id, Math.round(drag.x), Math.round(drag.y));
+      else onSelect?.(drag.id);
+      setDrag(null);
     }
   }
 
-  function confirm() {
-    if (from && to && selA && selB) onConnect?.(from, selA, to, selB);
-    cancel();
-  }
-
+  const ids = Object.keys(devices);
   if (!ids.length) {
-    return <div className="topo-empty">No devices yet — spawn one below.</div>;
+    return (
+      <div className="topo-empty" style={{ height: height ?? 160 }}>
+        No devices yet — add a router, switch or PC.
+      </div>
+    );
   }
 
-  // group cables per device-pair so parallel runs render side by side
+  // parallel cables between the same pair render side by side
   const groups = new Map<string, number[]>();
   links.forEach((l, i) => {
     const key = [l.a[0], l.b[0]].sort().join('|');
     groups.set(key, [...(groups.get(key) ?? []), i]);
   });
-
-  const fromPos = from ? pos.get(from) : null;
   const hoverDev = hover ? devices[hover.id] : null;
 
   return (
-    <div className="topo-wrap" ref={wrapRef}>
+    <div className={`topo-wrap ${editable ? 'editable' : ''} tool-${tool}`} ref={wrapRef}>
       <svg
+        ref={svgRef}
         className="topo"
         viewBox={`0 0 ${W} ${H}`}
+        style={height ? { height } : undefined}
         role="img"
-        aria-label="topology"
-        onMouseMove={(e) => {
-          if (!from || to) return;
-          const r = e.currentTarget.getBoundingClientRect();
-          setMouse({ x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H });
-        }}
-        onClick={() => {
-          if (from && !to) cancel(); // clicked empty space — abort the pending cable
-        }}
+        aria-label="network topology"
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerLeave={() => setHover(null)}
+        onClick={() => setSelLink(null)}
       >
-        {[...groups.values()].flat().map((li) => {
-          const l = links[li];
-          const pa = pos.get(l.a[0]);
-          const pb = pos.get(l.b[0]);
+        {links.map((l, li) => {
+          const pa = pos[l.a[0]];
+          const pb = pos[l.b[0]];
           if (!pa || !pb) return null;
-          const key = [l.a[0], l.b[0]].sort().join('|');
-          const group = groups.get(key)!;
+          const group = groups.get([l.a[0], l.b[0]].sort().join('|'))!;
           const gi = group.indexOf(li);
-          const n = group.length;
-          // perpendicular offset so parallel cables show as separate lines
           const dx = pb.x - pa.x;
           const dy = pb.y - pa.y;
           const len = Math.hypot(dx, dy) || 1;
-          const off = (gi - (n - 1) / 2) * 10;
+          const off = (gi - (group.length - 1) / 2) * 12;
           const ox = (-dy / len) * off;
           const oy = (dx / len) * off;
-          const x1 = pa.x + ox;
-          const y1 = pa.y + oy;
-          const x2 = pb.x + ox;
-          const y2 = pb.y + oy;
-          const aUp = !devices[l.a[0]]?.interfaces[l.a[1]]?.shutdown;
-          const bUp = !devices[l.b[0]]?.interfaces[l.b[1]]?.shutdown;
-          const up = aUp && bUp;
+          const [x1, y1, x2, y2] = [pa.x + ox, pa.y + oy, pb.x + ox, pb.y + oy];
+          const isUp = linkUp(world, l) && linkUp(world, { a: l.b, b: l.a });
+          const lab = (t: number) => ({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t - 6 });
           return (
-            <g key={li}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={up ? '#57a663' : '#c65b5b'} strokeWidth="1.6" strokeDasharray={up ? undefined : '5,4'} />
-              <text x={x1 + (x2 - x1) * 0.25} y={y1 + (y2 - y1) * 0.25 - 4} className="topo-if">{short(l.a[1])}</text>
-              <text x={x1 + (x2 - x1) * 0.75} y={y1 + (y2 - y1) * 0.75 - 4} className="topo-if">{short(l.b[1])}</text>
+            <g key={li} className={`topo-link ${isUp ? 'up' : 'down'} ${selLink === li ? 'sel' : ''}`}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} className="topo-link-line" />
+              {editable && (
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  className="topo-link-hit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelLink(li);
+                  }}
+                />
+              )}
+              <text {...lab(0.22)} className="topo-if">{short(l.a[1])}</text>
+              <text {...lab(0.78)} className="topo-if">{short(l.b[1])}</text>
             </g>
           );
         })}
 
-        {fromPos && !to && mouse && (
-          <line x1={fromPos.x} y1={fromPos.y} x2={mouse.x} y2={mouse.y} stroke="#4a7dbd" strokeWidth="1.5" strokeDasharray="4,3" />
-        )}
+        {wire && pos[wire.from] && <line x1={pos[wire.from].x} y1={pos[wire.from].y} x2={wire.x} y2={wire.y} className="topo-wire" />}
 
         {ids.map((id) => {
-          const p = pos.get(id)!;
+          const p = pos[id];
           const d = devices[id];
-          const highlight = id === from || id === to;
+          const cls = `topo-node topo-${d.kind}${d.kind === 'switch' && d.ipRouting ? ' l3' : ''}${id === activeDev ? ' active' : ''}`;
           return (
             <g
               key={id}
-              className={interactive ? 'topo-clickable' : undefined}
-              onClick={(e) => {
-                e.stopPropagation();
-                clickNode(id);
-              }}
-              onMouseEnter={(e) => {
+              className="topo-g"
+              onPointerDown={(e) => down(e, id)}
+              onDoubleClick={() => onSelect?.(id)}
+              onPointerEnter={(e) => {
+                if (drag || wire) return;
                 const wr = wrapRef.current?.getBoundingClientRect();
+                const nr = (e.currentTarget as SVGGElement).getBoundingClientRect();
                 if (!wr) return;
-                const nr = e.currentTarget.getBoundingClientRect();
-                const flip = nr.right - wr.left > wr.width - 230;
-                setHover({
-                  id,
-                  x: flip ? nr.left - wr.left - 8 : nr.right - wr.left + 8,
-                  y: Math.max(0, nr.top - wr.top - 4),
-                  flip,
-                });
+                const flip = nr.right - wr.left > wr.width - 280;
+                setHover({ id, x: flip ? nr.left - wr.left - 8 : nr.right - wr.left + 8, y: Math.max(0, nr.top - wr.top - 6), flip });
               }}
-              onMouseLeave={() => setHover(null)}
+              onPointerLeave={() => setHover(null)}
             >
               {d.kind === 'router' ? (
-                <circle cx={p.x} cy={p.y} r="15" className={`topo-node topo-router ${highlight ? 'topo-active' : ''}`} />
+                <>
+                  <circle cx={p.x} cy={p.y} r="22" className={cls} />
+                  <path d={`M${p.x - 11} ${p.y - 4}h22m-5-5l5 5-5 5M${p.x + 11} ${p.y + 5}h-22m5-5l-5 5 5 5`} className="topo-glyph" />
+                </>
               ) : d.kind === 'switch' ? (
-                <rect x={p.x - 18} y={p.y - 12} width="36" height="24" rx="5" className={`topo-node topo-switch ${highlight ? 'topo-active' : ''}`} />
+                <>
+                  <rect x={p.x - 28} y={p.y - 17} width="56" height="34" rx="6" className={cls} />
+                  <path d={`M${p.x - 15} ${p.y - 5}h30m-5-4l5 4-5 4M${p.x + 15} ${p.y + 6}h-30m5-4l-5 4 5 4`} className="topo-glyph" />
+                </>
               ) : (
-                <rect x={p.x - 12} y={p.y - 12} width="24" height="24" rx="2" className={`topo-node topo-pc ${highlight ? 'topo-active' : ''}`} />
+                <>
+                  <rect x={p.x - 17} y={p.y - 14} width="34" height="24" rx="3" className={cls} />
+                  <rect x={p.x - 8} y={p.y + 12} width="16" height="4" className="topo-glyph-fill" />
+                </>
               )}
-              <text x={p.x} y={p.y + 27} className="topo-name">{d.name}</text>
+              <text x={p.x} y={p.y + (d.kind === 'pc' ? 34 : 38)} className="topo-name">{d.name}</text>
             </g>
           );
         })}
       </svg>
 
-      {hoverDev && hover && (
-        <div
-          className="topo-pop"
-          style={{
-            left: hover.x,
-            top: hover.y,
-            transform: hover.flip ? 'translateX(-100%)' : undefined,
-          }}
-        >
-          <div className="topo-pop-title">
-            {hoverDev.name} <span className="topo-pop-kind">{hoverDev.kind}</span>
-          </div>
-          <table>
-            <tbody>
-              {Object.values(hoverDev.interfaces).map((i) => {
-                const peer = peerOf(links, hoverDev.id, i.name);
-                const addrs = [
-                  i.ip ? `${i.ip.addr}/${maskBits(i.ip.mask)}` : i.dhcp ? 'dhcp' : '',
-                  ...i.ipv6.map((a) => a.split(' ')[0]),
-                ].filter(Boolean);
-                return (
-                  <tr key={i.name}>
-                    <td className="topo-pop-if">{short(i.name)}</td>
-                    <td className={i.shutdown ? 'topo-pop-down' : 'topo-pop-up'}>
-                      {i.shutdown ? 'shut' : 'up'}
-                    </td>
-                    <td>{addrs.join(' · ') || '—'}</td>
-                    <td className="topo-pop-peer">
-                      {peer ? `⟷ ${devices[peer[0]]?.name ?? peer[0]} ${short(peer[1])}` : ''}
-                    </td>
-                  </tr>
-                );
-              })}
-              {hoverDev.defaultGateway && (
-                <tr>
-                  <td className="topo-pop-if">gw</td>
-                  <td />
-                  <td>{hoverDev.defaultGateway}</td>
-                  <td />
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {hoverDev && hover && <DevicePopup dev={hoverDev} links={links} devices={devices} x={hover.x} y={hover.y} flip={hover.flip} />}
 
-      {interactive && from && !to && (
-        <div className="topo-status">Cabling from <b>{devices[from]?.name}</b> — click the device to connect to (Esc to cancel)</div>
-      )}
-
-      {interactive && from && to && (
+      {editable && selLink !== null && links[selLink] && (
         <div className="topo-dialog">
           <span>
-            <b>{devices[from]?.name}</b>&nbsp;
-            <select value={selA} onChange={(e) => setSelA(e.target.value)}>
-              {freePorts(devices[from], links).map((p) => (
-                <option key={p} value={p}>{short(p)}</option>
-              ))}
-            </select>
+            {devices[links[selLink].a[0]]?.name} {short(links[selLink].a[1])} ⟷ {devices[links[selLink].b[0]]?.name} {short(links[selLink].b[1])}
           </span>
-          <span>⟷</span>
-          <span>
-            <b>{devices[to]?.name}</b>&nbsp;
-            <select value={selB} onChange={(e) => setSelB(e.target.value)}>
-              {freePorts(devices[to], links).map((p) => (
-                <option key={p} value={p}>{short(p)}</option>
-              ))}
-            </select>
-          </span>
-          <button onClick={confirm}>Connect</button>
-          <button onClick={cancel}>Cancel</button>
+          <button
+            onClick={() => {
+              onDisconnect?.(links[selLink]);
+              setSelLink(null);
+            }}
+          >
+            Unplug
+          </button>
+          <button onClick={() => setSelLink(null)}>Cancel</button>
         </div>
       )}
+
+      {dialog && (
+        <div className="topo-dialog">
+          <label>
+            <b>{devices[dialog.a].name}</b>
+            <select value={dialog.pa} onChange={(e) => setDialog({ ...dialog, pa: e.target.value })}>
+              {freePorts(devices[dialog.a], links).map((p) => (
+                <option key={p} value={p}>{short(p)}</option>
+              ))}
+            </select>
+          </label>
+          <span>⟷</span>
+          <label>
+            <b>{devices[dialog.b].name}</b>
+            <select value={dialog.pb} onChange={(e) => setDialog({ ...dialog, pb: e.target.value })}>
+              {freePorts(devices[dialog.b], links).map((p) => (
+                <option key={p} value={p}>{short(p)}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="primary"
+            onClick={() => {
+              onConnect?.(dialog.a, dialog.pa, dialog.b, dialog.pb);
+              setDialog(null);
+            }}
+          >
+            Connect
+          </button>
+          <button onClick={() => setDialog(null)}>Cancel</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DevicePopup({ dev, links, devices, x, y, flip }: { dev: DeviceState; links: Link[]; devices: Record<string, DeviceState>; x: number; y: number; flip: boolean }) {
+  const world = { devices, links };
+  const rows = Object.values(dev.interfaces).filter((i) => {
+    const cabled = !!peerOf(links, dev.id, i.name);
+    return cabled || i.ip || i.ipv6.length || i.swMode || i.channelGroup || (isLogical(i.name) && i.name !== 'Vlan1') || dev.kind !== 'switch';
+  });
+  const hidden = Object.keys(dev.interfaces).length - rows.length;
+  return (
+    <div className="topo-pop" style={{ left: x, top: y, transform: flip ? 'translateX(-100%)' : undefined }}>
+      <div className="topo-pop-title">
+        {dev.name} <span className="topo-pop-kind">{dev.kind === 'switch' ? (dev.ipRouting ? 'L3 switch (routing on)' : 'L3 switch') : dev.kind}</span>
+      </div>
+      <table>
+        <tbody>
+          {rows.map((i) => {
+            const peer = peerOf(links, dev.id, i.name);
+            const st = ifStatus(world, dev, i);
+            const addrs = [i.ip ? `${i.ip.addr}/${maskBits(i.ip.mask)}` : i.dhcp ? 'dhcp' : '', ...i.ipv6.map((a) => a.split(' ')[0])].filter(Boolean);
+            const l2 = dev.kind === 'switch' && !i.routed && !isLogical(i.name) ? (i.swMode === 'trunk' ? 'trunk' : `vlan ${i.accessVlan}`) : '';
+            return (
+              <tr key={i.name}>
+                <td className="topo-pop-if">{short(i.name)}</td>
+                <td className={st.proto === 'up' ? 'topo-pop-up' : 'topo-pop-down'}>{st.status === 'administratively down' ? 'shut' : st.proto === 'up' ? 'up' : 'down'}</td>
+                <td>{addrs.join(' · ') || l2 || '—'}</td>
+                <td className="topo-pop-peer">{peer ? `⟷ ${devices[peer[0]]?.name ?? peer[0]} ${short(peer[1])}` : ''}</td>
+              </tr>
+            );
+          })}
+          {dev.defaultGateway && (
+            <tr>
+              <td className="topo-pop-if">gw</td>
+              <td />
+              <td>{dev.defaultGateway}</td>
+              <td />
+            </tr>
+          )}
+        </tbody>
+      </table>
+      {hidden > 0 && <div className="topo-pop-more">+{hidden} unused ports</div>}
     </div>
   );
 }

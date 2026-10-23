@@ -1,0 +1,3770 @@
+[
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "Name the PDUs for L4 TCP, L3, and L2 in order of encapsulation.",
+"answerText": "Segment (TCP) / datagram (UDP) → packet → frame."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "IHL is measured in what unit increments? Minimum IHL value and resulting header size in bytes?",
+"answerText": "4-byte units. IHL = 5 → 20 bytes minimum header."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "Total Length field measures what, and in what units?",
+"answerText": "Total length of the IPv4 packet (header + payload), in bytes."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "TTL — what happens when it reaches 0? What does each router typically do to TTL?",
+"answerText": "Router drops the packet at 0; each router decrements by 1 (hop count)."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "Protocol field values: ICMP, TCP, UDP (decimal values from the lesson).",
+"answerText": "ICMP = 1, TCP = 6, UDP = 17."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "What does DF mean in the Flags field? MF?",
+"answerText": "DF = Don’t Fragment. MF = More Fragments follow."
+},
+{
+"day": 10,
+"lesson": "Day 10 — IPv4 header",
+"note": "study/ccna/day-10-ipv4-header/ipv4-header",
+"title": "",
+"q": "Typical Ethernet MTU size mentioned in the lesson (bytes)?",
+"answerText": "1500 bytes (common Ethernet MTU)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "What do `C` and `L` mean in `show ip route`? What prefix length is typical for an L route to the router’s own interface IP?",
+"answerText": "`C` = connected subnet on an interface. `L` = local — exact IP on the router (`/32`)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "Explain longest prefix match when both `10.0.1.0/24` and `10.0.1.23/32` match a packet to `10.0.1.23`.",
+"answerText": "`/32` is more specific than `/24`, so `10.0.1.23/32` wins for 10.0.1.23."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "If no route matches the destination, what does a router do with the packet? What does a switch do for an unknown unicast MAC?",
+"answerText": "Router drops the packet. Switch floods unknown unicast frames."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "Are “variably subnetted” summary lines in the routing table usable forwarding entries?",
+"answerText": "No — informational, not a route entry for forwarding."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "Picture quiz (text): A packet is destined for `192.168.3.25`. The table shows `L 192.168.3.25/32` on a local interface. Does the router forward the packet out another interface or receive it for itself?",
+"answerText": "Receive locally — `/32` to the router’s own address is local delivery, not forward."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Routing fundamentals",
+"note": "study/ccna/day-11-routing-funds/routing-funds",
+"title": "",
+"q": "Picture quiz (text): A packet is destined for `10.0.1.23`. Routes include `C 10.0.1.0/24` and `L 10.0.1.23/32`. Which route wins?",
+"answerText": "`L 10.0.1.23/32` wins (longest prefix match / most specific)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "Write the generic command for a default route using a next-hop IP (all zeros prefix/mask pattern).",
+"answerText": "`ip route 0.0.0.0 0.0.0.0 <next-hop-IP>` (next-hop must be reachable on a connected subnet)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "Picture quiz (text): You have a default route to `203.0.113.2`. The subnet `203.0.113.0/24` is on GigabitEthernet0/2. Toward which interface does traffic to 8.8.8.8 leave when the default is used (conceptual answer: the interface used to reach the next-hop on the local segment)?",
+"answerText": "GigabitEthernet0/2 — the router forwards to the default’s next-hop using the connected route toward `203.0.113.2` out that interface (same idea as the slide)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "Picture quiz (text): `show ip route` includes `S 172.20.0.0/16 is directly connected, GigabitEthernet0/1` What `ip route` form produces this (exit-interface-only style)?",
+"answerText": "`ip route 172.20.0.0 255.255.0.0 g0/1` (exit interface only; mask `255.255.0.0` for `/16`)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "Picture quiz (text): On R3, connected to `192.168.13.0/24` and `192.168.34.0/24`, how many static routes are needed so R3 knows all other remote lab networks (four other prefixes) in the full-mesh diagram from the video?",
+"answerText": "Four statics — R3 needs routes toward the four remote prefixes not learned by virtue of being local (per lesson answer key)."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "Name the three forms of static route: next-hop only, exit-interface only, both exit-interface and next-hop.",
+"answerText": "`ip route ... <next-hop>`, `ip route ... <exit-interface>`, `ip route ... <exit-interface> <next-hop>`."
+},
+{
+"day": 11,
+"lesson": "Day 11 — Static routing",
+"note": "study/ccna/day-11-static-routing/static-routing",
+"title": "",
+"q": "How does a static default appear in `show ip route` (code letter and asterisk pattern)?",
+"answerText": "`S*` — static and candidate default (gateway of last resort)."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "When PC1 first talks to its default gateway, what must happen at Layer 2 before the IP packet can be sent?",
+"answerText": "ARP (or existing cache) to learn the gateway’s MAC for the Ethernet destination."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "Is an ARP Request broadcast or unicast? ARP Reply?",
+"answerText": "Request — broadcast. Reply — unicast."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "After R1 strips the Ethernet frame and looks up the destination IP, what two actions describe building the next hop’s frame (high level)?",
+"answerText": "Routing lookup for next-hop, then ARP (or cached MAC) to build a new Ethernet frame toward that next hop."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "Does the IP header source/destination change at each router hop? Do MAC addresses change at each hop?",
+"answerText": "IP end-to-end unchanged (src/dst as in the lesson’s model). MAC changes each hop for the local link."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "Return path: Why might ARP not be needed again if the same flows have already been learned?",
+"answerText": "MAC/IP mappings may already be in ARP caches on hosts/routers along the path."
+},
+{
+"day": 12,
+"lesson": "Day 12 — Packet life",
+"note": "study/ccna/day-12-packet-life/packet-life",
+"title": "",
+"q": "When does a router keep a packet vs forward it (concept from your notes — e.g. destination matches local connected subnet / local route)?",
+"answerText": "If the destination matches a local / connected (or local /32) route, the router receives; otherwise it forwards toward the next hop."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "What does CIDR stand for, and in one sentence what problem does it solve versus strict classful /8, /16, /24 thinking?",
+"answerText": "Classless Inter-Domain Routing. It lets networks use flexible prefix lengths and subnet blocks instead of being locked to classful /8, /16, /24 only — better fit to real needs and less waste."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "IANA assigns IPv4 space to organizations. In the old classful mindset, why did that often lead to wasted addresses?",
+"answerText": "A company might get a large class block but use only a small fraction; the rest of the space could sit unused and was hard to subdivide efficiently under rigid class rules."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "From the IPv4 class table: what is the decimal range of the first octet for Class C? What is the full address range for Class D (multicast)?",
+"answerText": "Class C first octet: 192–223. Class D full range: 224.0.0.0 – 239.255.255.255."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "For Class A (unicast classful row): how many networks and how many addresses per network (give the 2^n form and the number if asked)?",
+"answerText": "128 networks (2^7); 16,777,216 addresses per network (2^{24})."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "Point-to-point: Two routers R1 and R2 use 203.0.113.0/30. List all four addresses in that subnet and label network, two usable, and broadcast. Which two IPs are typically on R1 and R2 as in the slide?",
+"answerText": "203.0.113.0 (network), .1 and .2 (usable — e.g. R1=.1, R2=.2 as in the diagram), 203.0.113.3 (broadcast)."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "After using 203.0.113.0/30, what range of addresses in 203.0.113.0/24 remains unused by that link (inclusive)?",
+"answerText": "203.0.113.4 through 203.0.113.255 (remaining in the /24 after the /30)."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "Match dotted decimal to CIDR: 255.255.255.192, 255.255.255.248, 255.255.255.254, 255.255.255.255.",
+"answerText": "255.255.255.192 = /26; 255.255.255.248 = /29; 255.255.255.254 = /31; 255.255.255.255 = /32."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "For each step /24 → /25 → /26 → /27 → /28 → /29 → /30, what is the usable host count if you subtract network and broadcast (classic rules)?",
+"answerText": "254, 126, 62, 30, 14, 6, 2 respectively."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "Why is /31 treated differently from /30 for “usable addresses” in traditional math? What is a typical use case for /32 that is not “LAN interface like /24”?",
+"answerText": "Classic “minus network and broadcast” does not apply the same way; /31 is defined for point-to-point links without classic broadcast usage (RFC 3021). /32 is used for a single host — e.g. host route / loopback-style semantics — not a normal multi-host LAN mask."
+},
+{
+"day": 13,
+"lesson": "Day 13 — Subnetting (part 1)",
+"note": "study/ccna/day-13-subnetting-1/subnetting-1",
+"title": "",
+"q": "Major network 192.168.1.0/24 is split into four subnets, all /26. Subnet 1 is 192.168.1.0/26. Using the hint “broadcast of subnet N + 1 = network of subnet N+1,” give the network address (with /26) for Subnets 2, 3, and 4.",
+"answerText": "Subnet 2: 192.168.1.64/26; Subnet 3: 192.168.1.128/26; Subnet 4: 192.168.1.192/26."
+},
+{
+"day": 16,
+"lesson": "Day 16 — VLAN (part 1)",
+"note": "study/ccna/day-16-vlan-1/vlan-1",
+"title": "",
+"q": "Quiz question 1 (diagram). How many broadcast domains are in the network diagram (two routers, multiple switches/PCs, colored regions)?",
+"answerText": "Six broadcast domains (each shaded / L3-separated region in the solution)."
+},
+{
+"day": 16,
+"lesson": "Day 16 — VLAN (part 1)",
+"note": "study/ccna/day-16-vlan-1/vlan-1",
+"title": "",
+"q": "Quiz (diagram). How many broadcast domains in the diagram with VLAN10, VLAN20, VLAN30, VLAN40, two routers, two switches, and a PC not in a labeled box?",
+"answerText": "Five — each labeled VLAN is its own broadcast domain, plus the link between the two routers."
+},
+{
+"day": 16,
+"lesson": "Day 16 — VLAN (part 1)",
+"note": "study/ccna/day-16-vlan-1/vlan-1",
+"title": "",
+"q": "Quiz question 4 (diagram). If PC3 sends a broadcast, how many devices will receive it? (Engineering `192.168.1.0/26`, HR `192.168.1.64/26`, Sales `192.168.1.128/26`; PC3 is in HR.)",
+"answerText": "Depends how the question counts “devices”; broadcasts stay in VLAN 20 (HR). At minimum, the other HR PC and R1’s interface for that VLAN see the L2 flood (two). The slide annotation showed three — match whatever counting rule your video uses (e.g. including another neighbor on the diagram)."
+},
+{
+"day": 16,
+"lesson": "Day 16 — VLAN (part 1)",
+"note": "study/ccna/day-16-vlan-1/vlan-1",
+"title": "",
+"q": "What happens if you assign an interface to a VLAN that doesn’t exist yet?",
+"answerText": "The switch creates that VLAN automatically (dynamic creation when you assign a port)."
+},
+{
+"day": 16,
+"lesson": "Day 16 — VLAN (part 1)",
+"note": "study/ccna/day-16-vlan-1/vlan-1",
+"title": "",
+"q": "You create VLANs 10, 20, and 30 on a Cisco switch. How many VLAN lines show up in `show vlan brief` (typical default IOS output including built-in VLANs)?",
+"answerText": "Eight rows you care about for the quiz: 1 (default), 10, 20, 30 (yours), and 1002, 1003, 1004, 1005 (reserved defaults) — 8 total in the usual table."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "Topology and traffic path (from diagram). In the topology with SW1, SW2, and R1, explain the L2/L3 path when a host in VLAN 20 sends to a host in VLAN 10.",
+"answerText": "Host sends to default gateway MAC -> switch forwards toward router over trunk -> router routes between VLANs -> router sends back tagged for destination VLAN -> switches forward inside destination VLAN."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "802.1Q placement (from frame diagram). Where is the 802.1Q field inserted in an Ethernet frame?",
+"answerText": "Between the Source MAC field and the Type/Length field."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "802.1Q fields (from tag format diagram). Name the major parts of the 802.1Q tag and the bit widths shown (TPID, PCP, DEI, VID).",
+"answerText": "TPID (16 bits), then TCI containing PCP (3 bits), DEI (1 bit), and VID (12 bits)."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "Native VLAN mismatch (from mismatch diagram). Why does the frame get dropped when one side uses native VLAN 30 and the other uses native VLAN 10?",
+"answerText": "Native VLAN traffic is untagged. The receiving switch maps untagged traffic to its own native VLAN. If native VLAN IDs differ across the trunk, frames are classified into the wrong VLAN and can be dropped/misforwarded."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "Show command interpretation (from CLI screenshot). In `show interfaces trunk`, what does \"Vlans allowed and active in management domain\" represent?",
+"answerText": "It shows VLANs that are both allowed on that trunk and currently present/active on the switch."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "ROAS design (from topology diagram). In the ROAS diagram, what are subinterfaces used for on R1, and why is only one physical interface needed?",
+"answerText": "Subinterfaces map one physical router port to multiple VLANs using `encapsulation dot1q <vlan>`, so one trunk link can carry multiple routed VLAN gateways."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "Router verification (from CLI screenshot). From the `show ip interface brief` output, what indicates that ROAS subinterfaces are operational?",
+"answerText": "Subinterfaces like `g0/0.10`, `g0/0.20`, `g0/0.30` appear with assigned IP addresses and `up/up` status."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "Inter-VLAN forwarding (from traffic diagram). For traffic from VLAN 10 to VLAN 30, why is the frame VLAN tag changed by the router before being sent back toward the switches?",
+"answerText": "The router performs L3 forwarding between VLANs, so it re-encapsulates on egress with the destination VLAN tag (VLAN 30 in this case)."
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "You run `switchport mode trunk` and the switch rejects it. What command often fixes that on older platforms?",
+"answerText": "`switchport trunk encapsulation dot1q`"
+},
+{
+"day": 17,
+"lesson": "Day 17 - VLAN (Part 2)",
+"note": "study/ccna/day-17-vlan-2/vlan-2",
+"title": "",
+"q": "You added VLAN 10 to the allowed list with `switchport trunk allowed vlan add 10`, but VLAN 10 does not show as active. What is one likely reason?",
+"answerText": "VLAN 10 might not exist in the VLAN database on that switch yet."
+},
+{
+"day": 18,
+"lesson": "Day 18 - VLAN (Part 3)",
+"note": "study/ccna/day-18-vlan-3/vlan-3",
+"title": "ROAS — native VLAN on the router (two correct)",
+"q": "Which TWO answers are valid options to configure the native VLAN on a router in a ROAS configuration? (Select the two best answers; each option is meant to be a complete solution.) a) R1(config-if)# encapsulation dot1q 112 R1(config-if)# ip address 192.168.1.1 255.255.255.0 b) R1(config-subif)# encapsulation dot1q 112 native R1(config-subif)# ip address 192.168.1.1 255.255.255.0 c) R1(config-if)# ip address 192.168.1.1 255.255.255.0 d) R1(config-subif)# switchport trunk native vlan 112 R1(config-subif)# ip address 192.168.1.1 255.255.255.0",
+"code": "R1(config-if)# encapsulation dot1q 112\nR1(config-if)# ip address 192.168.1.1 255.255.255.0",
+"answerText": "- b — `encapsulation dot1q 112 native` on a subinterface is the correct IOS way to bind the native VLAN on a ROAS subinterface, plus the IP on that subinterface. - c — For the native VLAN, you can place the IP on the physical interface facing the trunk (untagged traffic maps to native); no `switchport` trunk command on the router. Why the others are wrong - a — `encapsulation dot1q 112` on a physical interface (without subinterface context as shown) is not the usual valid ROAS pattern for tagged VLAN 112; native is normally `... native` on a subif or IP on the physical for untagged/native. - d — `switchport trunk native vlan` is a switch trunk command, not used on a router subinterface."
+},
+{
+"day": 18,
+"lesson": "Day 18 - VLAN (Part 3)",
+"note": "study/ccna/day-18-vlan-3/vlan-3",
+"title": "SVI troubleshooting (two correct)",
+"q": "You create an SVI for VLAN 225 on SW1, assign an IP address, and enable it with `no shutdown`, but the interface remains `down/down`. Which TWO options might be causing this?",
+"options": [
+{
+"k": "a",
+"t": "VLAN 225 doesn't exist on the switch."
+},
+{
+"k": "b",
+"t": "You didn't issue `switchport mode trunk` on VLAN 225's SVI."
+},
+{
+"k": "c",
+"t": "You didn't issue `switchport access vlan 225` on VLAN 225's SVI."
+},
+{
+"k": "d",
+"t": "No interfaces in VLAN 225 are up/up."
+}
+],
+"answer": [
+"a",
+"d"
+],
+"why": "d) — Cisco SVI line protocol typically requires at least one port in that VLAN up/up (access in VLAN 225, or a trunk allowing VLAN 225 with the link up). Why the others are wrong b / c — SVIs are not configured with `switchport` access/trunk commands; those apply to physical switch ports."
+},
+{
+"day": 18,
+"lesson": "Day 18 - VLAN (Part 3)",
+"note": "study/ccna/day-18-vlan-3/vlan-3",
+"title": "Routed port",
+"q": "Which command is used to configure a switch interface as a routed port?",
+"options": [
+{
+"k": "a",
+"t": "`no switchport`"
+},
+{
+"k": "b",
+"t": "`ip address ip-address subnet-mask`"
+},
+{
+"k": "c",
+"t": "`ip routing`"
+},
+{
+"k": "d",
+"t": "`switchport mode route`"
+}
+],
+"answer": [
+"a"
+],
+"why": "- a — `no switchport` converts the interface from a Layer-2 switchport to a routed (Layer-3) port."
+},
+{
+"day": 19,
+"lesson": "Day 19 - DTP and VTP",
+"note": "study/ccna/day-19-dtp-vtp/dtp-vtp",
+"title": "Old switch forms a trunk",
+"q": "SW1 and SW2 are connected, both are new switches, and the connected interfaces are operating as access ports. SW2's power supply fails, so you temporarily replace SW2 with an old spare switch. You reset the configuration before connecting it to SW1, but when you connect it you notice that a trunk is formed between the two switches. What could be the cause?",
+"options": [
+{
+"k": "a",
+"t": "Interfaces on old switches default to `switchport mode trunk`"
+},
+{
+"k": "b",
+"t": "Interfaces on old switches default to `switchport mode dynamic desirable`"
+},
+{
+"k": "c",
+"t": "Access ports are a feature of newer switches."
+}
+],
+"answer": [
+"b"
+],
+"why": "If SW1 is in a compatible dynamic mode, the link can become a trunk even after resetting the old switch's configuration."
+},
+{
+"day": 19,
+"lesson": "Day 19 - DTP and VTP",
+"note": "study/ccna/day-19-dtp-vtp/dtp-vtp",
+"title": "VTP forwarding without syncing",
+"q": "SW1 is connected to SW2, and SW2 is connected to SW3. You want SW2 to forward SW1's VLAN database information to SW3, but you don't want SW2 to synchronize its VLAN database to SW1. Which command should you use on SW2?",
+"options": [
+{
+"k": "a",
+"t": "`vtp mode transparent`"
+},
+{
+"k": "b",
+"t": "`vtp transparent mode`"
+},
+{
+"k": "c",
+"t": "`vlan mode transparent`"
+},
+{
+"k": "d",
+"t": "`vtp mode client`"
+}
+],
+"answer": [
+"a"
+],
+"why": "Transparent mode means SW2 keeps its own VLAN database, does not sync to SW1, but can forward VTP advertisements."
+},
+{
+"day": 19,
+"lesson": "Day 19 - DTP and VTP",
+"note": "study/ccna/day-19-dtp-vtp/dtp-vtp",
+"title": "Reset VTP revision",
+"q": "What are two methods to reset a switch's VTP revision number to `0`? (Choose two. Each answer is a complete solution.)",
+"options": [
+{
+"k": "a",
+"t": "Change the VTP domain to an unused domain name."
+},
+{
+"k": "b",
+"t": "Change the switch to VTP server mode."
+},
+{
+"k": "c",
+"t": "Change the switch to VTP transparent mode."
+},
+{
+"k": "d",
+"t": "Use the `vtp reset` command."
+}
+],
+"answer": [
+"a",
+"c"
+],
+"why": "c - Changing the switch to VTP transparent mode also resets the revision number to `0`."
+},
+{
+"day": 19,
+"lesson": "Day 19 - DTP and VTP",
+"note": "study/ccna/day-19-dtp-vtp/dtp-vtp",
+"title": "DTP operational modes",
+"q": "Complete the DTP negotiation table. What operational mode results from each pair of administrative modes? | Local / Remote admin mode | Access | Dynamic auto | Dynamic desirable | Trunk | | --- | --- | --- | --- | --- | | Access | ? | ? | ? | ? | | Dynamic auto | ? | ? | ? | ? | | Dynamic desirable | ? | ? | ? | ? | | Trunk | ? | ? | ? | ? |",
+"answerText": "| Local / Remote admin mode | Access | Dynamic auto | Dynamic desirable | Trunk | | --- | --- | --- | --- | --- | | Access | Access | Access | Access | Misconfig | | Dynamic auto | Access | Access | Trunk | Trunk | | Dynamic desirable | Access | Trunk | Trunk | Trunk | | Trunk | Misconfig | Trunk | Trunk | Trunk |"
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "Network interface speeds are typically measured in what unit—bits per second or bytes per second? How is storage usually measured?",
+"answerText": "Speed is in bits per second (bps, Kbps, Mbps, Gbps). Storage is in bytes (KB, MB, GB)."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "What is the maximum cable length for standard copper (UTP) Ethernet in meters?",
+"answerText": "100 meters for typical UTP Ethernet standards in the notes."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "For 10BASE-T and 100BASE-T, how many wire pairs are used, and which pins carry TX/RX for a PC or router?",
+"answerText": "Two pairs (four wires), pins 1, 2 (TX) and 3, 6 (RX) for PC/router/firewall style devices."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "For a switch, which pins are TX and which are RX?",
+"answerText": "Switch TX on 3 & 6, RX on 1 & 2 (opposite of PC/router pin roles for the same pair usage)."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "What does Auto-MDIX do, and why does it matter for straight-through vs crossover?",
+"answerText": "Auto-MDIX automatically adjusts TX/RX so you usually do not need to pick straight-through vs crossover manually."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "1000BASE-T uses how many pairs, and how does that differ from 10/100 on the same copper?",
+"answerText": "All four pairs (eight wires); pairs are bidirectional at 1 Gbps/10 Gbps on copper."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "Name one way multimode fiber differs from single-mode (core, cost, typical distance, or light source).",
+"answerText": "Example: Multimode = wider core, shorter range than single-mode, often LED, cheaper. Single-mode = narrow core, longest range, laser, more expensive."
+},
+{
+"day": 2,
+"lesson": "Day 2 — Interfaces and cabling",
+"note": "study/ccna/day-2-interfaces/interfaces",
+"title": "",
+"q": "What does the “T” in names like 100BASE-T stand for?",
+"answerText": "Twisted pair cabling."
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "Root bridge",
+"q": "Identify the root bridge. | Switch | Priority | MAC address | | --- | --- | --- | | SW1 | 12289 | 014A.38F1.BA81 | | SW2 | 32769 | 193D.72DE.36E1 | | SW3 | 12289 | 014A.3821.2981 | | SW4 | 36865 | 83F1.2846.392F |",
+"answerText": "- SW3 is the root bridge. - SW1 and SW3 tie on priority `12289`, so the lower MAC address wins. - `014A.3821.2981` is lower than `014A.38F1.BA81`."
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "Root bridge",
+"q": "Identify the root bridge. | Switch | Priority | MAC address | | --- | --- | --- | | SW1 | 16385 | 014A.38F1.BA81 | | SW2 | 32769 | 193D.72DE.36E1 | | SW3 | 12289 | 014A.3821.2981 | | SW4 | 4097 | 83F1.2846.392F |",
+"answerText": "- SW4 is the root bridge. - Lowest bridge ID wins, and SW4 has the lowest priority: `4097`."
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "STP costs",
+"q": "Fill in the STP cost for each speed. | Speed | STP cost | | --- | --- | | 10 Mbps | ? | | 100 Mbps | ? | | 1 Gbps | ? | | 10 Gbps | ? |",
+"answerText": "| Speed | STP cost | | --- | --- | | 10 Mbps | 100 | | 100 Mbps | 19 | | 1 Gbps | 4 | | 10 Gbps | 2 |"
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "Selection order",
+"q": "Put the STP selection process in order: - Select root ports on non-root switches. - Select designated/non-designated ports on remaining collision domains. - Elect the root bridge. Then list the tiebreakers for root port selection.",
+"answerText": "1. Elect the root bridge. 2. Select root ports on non-root switches. 3. Select designated/non-designated ports on remaining collision domains. Root port tiebreakers: | Order | Tiebreaker | | --- | --- | | 1 | Lowest root cost | | 2 | Lowest neighbor bridge ID | | 3 | Lowest neighbor port ID |"
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "STP roles",
+"q": "Identify the root bridge and the role of each interface on each switch: - Roles: root, designated, non-designated/blocking. - Topology has SW1, SW2, SW3, and SW4. - All switches have priority `32769`. - MAC addresses: - SW1: `014A.38F1.BA81` - SW2: `193D.72DE.36E1` - SW3: `014A.3821.2981` - SW4: `83F1.2846.392F`",
+"answerText": "- Root bridge: SW3. - SW3: all ports are designated. - SW1: `G0/1` is root port toward SW3; ports toward SW2 are designated. - SW4: `G0/0` is root port toward SW3; `G0/1` is designated toward SW2. - SW2: `G0/2` is root port toward SW1; the other two ports shown are non-designated/blocking."
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 1",
+"note": "study/ccna/day-20-stp-1/spanning-tree-1",
+"title": "STP roles",
+"q": "Identify the root bridge and the role of each interface on each switch: - Roles: root, designated, non-designated/blocking. - Priorities and MAC addresses: - SW1: priority `32769`, MAC `014A.38F1.BA81` - SW2: priority `32769`, MAC `014A.3821.2981` - SW3: priority `32769`, MAC `193D.72DE.36E1` - SW4: priority `20481`, MAC `83F1.2846.392F`",
+"answerText": "- Root bridge: SW4. - SW4: all ports are designated. - SW3: `G0/1` is root port toward SW4; `G0/0` is designated toward SW1. - SW2: `G0/0` is root port toward SW4; port toward SW1 is designated; the other port toward SW4 is non-designated/blocking. - SW1: `G0/1` is root port toward SW3; both ports toward SW2 are non-designated/blocking."
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 2",
+"note": "study/ccna/day-20-stp-2/stp-2",
+"title": "STP port states",
+"q": "Fill in the table. | STP port state | Send/receive BPDUs | Frame forwarding | MAC address learning | Stable/transitional | | --- | --- | --- | --- | --- | | Blocking | ? | ? | ? | ? | | Listening | ? | ? | ? | ? | | Learning | ? | ? | ? | ? | | Forwarding | ? | ? | ? | ? | | Disabled | ? | ? | ? | ? |",
+"answerText": "| STP port state | Send/receive BPDUs | Frame forwarding | MAC address learning | Stable/transitional | | --- | --- | --- | --- | --- | | Blocking | No/Yes | No | No | Stable | | Listening | Yes/Yes | No | No | Transitional | | Learning | Yes/Yes | No | Yes | Transitional | | Forwarding | Yes/Yes | Yes | Yes | Stable | | Disabled | No/No | No | No | Stable |"
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 2",
+"note": "study/ccna/day-20-stp-2/stp-2",
+"title": "STP timers",
+"q": "Match the STP timer to its purpose and default duration. | STP timer | Purpose | Duration | | --- | --- | --- | | Hello | ? | ? | | Forward delay | ? | ? | | Max Age | ? | ? |",
+"answerText": "| STP timer | Purpose | Duration | | --- | --- | --- | | Hello | How often the root bridge sends Hello BPDUs | 2 seconds | | Forward delay | How long the switch stays in listening and learning | 15 seconds per state | | Max Age | How long an interface waits after it stops receiving Hello BPDUs before changing STP topology | 20 seconds |"
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 2",
+"note": "study/ccna/day-20-stp-2/stp-2",
+"title": "PortFast and BPDU Guard",
+"q": "Answer these: - What kind of ports should use PortFast? - What does PortFast skip? - What does BPDU Guard do if a PortFast port receives a BPDU? - Which command enables BPDU Guard globally on PortFast-enabled interfaces?",
+"answerText": "- PortFast should be used on end-host access ports only. - PortFast skips the normal listening/learning delay and moves the port immediately to forwarding. - BPDU Guard shuts down the interface if it receives a BPDU. - Global command: `spanning-tree portfast bpduguard default`"
+},
+{
+"day": 20,
+"lesson": "Day 20 - Spanning Tree Protocol Part 2",
+"note": "study/ccna/day-20-stp-2/stp-2",
+"title": "Root bridge load balancing",
+"q": "Two VLANs are active in this network: VLAN 10 and VLAN 20. - By default, SW3 is the root bridge for both VLANs. - Configure SW1 as the primary root for VLAN 10 and the secondary root for VLAN 20. - Configure SW2 as the primary root for VLAN 20 and the secondary root for VLAN 10. Which two commands should you issue on SW1, and which two commands should you issue on SW2?",
+"answerText": "On SW1: spanning-tree vlan 10 root primary spanning-tree vlan 20 root secondary On SW2: spanning-tree vlan 20 root primary spanning-tree vlan 10 root secondary"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: BPDU Guard and BPDU Filter",
+"note": "study/ccna/day-21-stp-toolkit/bpdu-guard-filter/bpdu-guard-filter",
+"title": "BPDU Guard",
+"q": "What happens if a BPDU Guard-enabled port receives a BPDU?",
+"answerText": "- The port enters the err-disabled state. - The interface is disabled."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: BPDU Guard and BPDU Filter",
+"note": "study/ccna/day-21-stp-toolkit/bpdu-guard-filter/bpdu-guard-filter",
+"title": "ErrDisable Recovery",
+"q": "Which command shows whether ErrDisable Recovery is enabled for causes like `bpduguard`?",
+"answerText": "show errdisable recovery"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: BPDU Guard and BPDU Filter",
+"note": "study/ccna/day-21-stp-toolkit/bpdu-guard-filter/bpdu-guard-filter",
+"title": "Enable recovery",
+"q": "Which command enables automatic recovery for BPDU Guard violations?",
+"answerText": "errdisable recovery cause bpduguard"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: BPDU Guard and BPDU Filter",
+"note": "study/ccna/day-21-stp-toolkit/bpdu-guard-filter/bpdu-guard-filter",
+"title": "BPDU Filter",
+"q": "What is the difference between enabling BPDU Filter in interface config mode vs global config mode?",
+"answerText": "- Interface mode: `spanning-tree bpdufilter enable` suppresses/ignores BPDUs and disables STP behavior on that port. - Global mode: `spanning-tree portfast bpdufilter default` stops sending BPDUs on PortFast ports, but if a BPDU is received, PortFast and BPDU Filter are disabled and normal STP takes over."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: BPDU Guard and BPDU Filter",
+"note": "study/ccna/day-21-stp-toolkit/bpdu-guard-filter/bpdu-guard-filter",
+"title": "Guard and Filter together",
+"q": "If BPDU Guard and BPDU Filter are both enabled, what happens when the port receives a BPDU in these two cases? - BPDU Filter was enabled globally. - BPDU Filter was enabled directly on the interface.",
+"answerText": "- Global BPDU Filter + received BPDU: BPDU Filter is disabled, then BPDU Guard triggers and err-disables the interface. - Interface BPDU Filter + received BPDU: the BPDU is ignored, so BPDU Guard is not triggered."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Loop Guard",
+"note": "study/ccna/day-21-stp-toolkit/loopguard/loopguard",
+"title": "Problem",
+"q": "What problem is Loop Guard meant to protect against?",
+"answerText": "- Missing BPDUs caused by issues like a unidirectional link. - A blocked/root/alternate port incorrectly becoming designated and forwarding."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Loop Guard",
+"note": "study/ccna/day-21-stp-toolkit/loopguard/loopguard",
+"title": "Loop risk",
+"q": "In the unidirectional-link example, why can SW2 and SW3 both end up forwarding on the same link?",
+"answerText": "- SW3 stops receiving superior BPDUs from SW2, so without Loop Guard it can move toward designated/forwarding behavior. - SW2 ignores SW3's inferior BPDUs, so both sides may forward and create a loop."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Loop Guard",
+"note": "study/ccna/day-21-stp-toolkit/loopguard/loopguard",
+"title": "Interface command",
+"q": "Which command enables Loop Guard on a specific interface?",
+"answerText": "spanning-tree guard loop"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Loop Guard",
+"note": "study/ccna/day-21-stp-toolkit/loopguard/loopguard",
+"title": "Global command",
+"q": "Which command enables Loop Guard globally by default?",
+"answerText": "spanning-tree loopguard default"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Loop Guard",
+"note": "study/ccna/day-21-stp-toolkit/loopguard/loopguard",
+"title": "Root Guard vs Loop Guard",
+"q": "Can Root Guard and Loop Guard be enabled on the same port at the same time?",
+"answerText": "- No. - They are mutually exclusive. - Interface-specific configuration takes precedence over global/default behavior."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: PortFast",
+"note": "study/ccna/day-21-stp-toolkit/portfast/portfast",
+"title": "Why PortFast?",
+"q": "When an end host connects to a switchport, why can the user experience be poor without PortFast?",
+"answerText": "- Without PortFast, the port can spend about 30 seconds in listening/learning before forwarding. - The port is up/up, but regular traffic is not forwarding yet."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: PortFast",
+"note": "study/ccna/day-21-stp-toolkit/portfast/portfast",
+"title": "Access PortFast",
+"q": "Which command enables PortFast on a single access interface?",
+"answerText": "spanning-tree portfast"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: PortFast",
+"note": "study/ccna/day-21-stp-toolkit/portfast/portfast",
+"title": "Global PortFast",
+"q": "Which command enables PortFast on all access ports but not trunk ports?",
+"answerText": "spanning-tree portfast default"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: PortFast",
+"note": "study/ccna/day-21-stp-toolkit/portfast/portfast",
+"title": "PortFast trunk",
+"q": "Name two cases where `spanning-tree portfast trunk` can make sense.",
+"answerText": "- A trunk to a virtualization server with VMs in different VLANs. - A trunk to a router-on-a-stick router. Command: spanning-tree portfast trunk"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: PortFast",
+"note": "study/ccna/day-21-stp-toolkit/portfast/portfast",
+"title": "Edge keyword",
+"q": "What might modern Cisco switches show in the running config after you enter `spanning-tree portfast`?",
+"answerText": "Modern Cisco switches may show: spanning-tree portfast edge For trunk PortFast, they may show: spanning-tree portfast edge trunk"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Root Guard",
+"note": "study/ccna/day-21-stp-toolkit/rootguard/rootguard",
+"title": "Root Guard use case",
+"q": "When should Root Guard be used?",
+"answerText": "- Use Root Guard on ports connected to switches outside your control. - Example: a service provider/customer Metro Ethernet boundary."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Root Guard",
+"note": "study/ccna/day-21-stp-toolkit/rootguard/rootguard",
+"title": "Root Guard command",
+"q": "Which command enables Root Guard on an interface?",
+"answerText": "spanning-tree guard root"
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Root Guard",
+"note": "study/ccna/day-21-stp-toolkit/rootguard/rootguard",
+"title": "Superior BPDU",
+"q": "What happens if a Root Guard-enabled port receives a superior BPDU?",
+"answerText": "- The port enters broken/root-inconsistent state. - It stops forwarding data frames. - In `show spanning-tree`, it can show `BKN` and `ROOT_Inc`."
+},
+{
+"day": 21,
+"lesson": "Day 21 - STP Toolkit: Root Guard",
+"note": "study/ccna/day-21-stp-toolkit/rootguard/rootguard",
+"title": "Recovery",
+"q": "How does a root-inconsistent port recover?",
+"answerText": "- Fix the upstream/root issue first. - The port automatically re-enables after superior BPDUs stop and age out. - No CLI reset is normally needed."
+},
+{
+"day": 22,
+"lesson": "Day 22 - Rapid Spanning Tree Protocol",
+"note": "study/ccna/day-22-rapid-stp/rapid-stp",
+"title": "RSTP port roles",
+"q": "Use the diagram to identify the root bridge and the RSTP port roles. Notes to consider: - All switches have priority `32769`. - SW1 MAC: `a.a.a` - SW2 MAC: `b.b.b` - SW3 MAC: `c.c.c` - SW4 MAC: `d.d.d`",
+"answerText": "- Root bridge: SW1. - SW4 chooses SW2 for root path over SW3 because SW2 has the lower MAC address. - SW3 chooses `G0/0` as designated because of lower port ID. - SW3 `G0/1` receives a superior BPDU from another interface on the same switch, so it is backup. - SW4 `G0/0` receives a superior BPDU from a different switch, so it is alternate."
+},
+{
+"day": 22,
+"lesson": "Day 22 - Rapid Spanning Tree Protocol",
+"note": "study/ccna/day-22-rapid-stp/rapid-stp",
+"title": "Built-in fast convergence features",
+"q": "Which IEEE 802.1D optional features were built into IEEE 802.1w and allow ports to move rapidly to forwarding? Select three.",
+"options": [
+{
+"k": "a",
+"t": "Root Guard"
+},
+{
+"k": "b",
+"t": "PortFast"
+},
+{
+"k": "c",
+"t": "BPDU Guard"
+},
+{
+"k": "d",
+"t": "UplinkFast"
+},
+{
+"k": "e",
+"t": "BackboneFast"
+},
+{
+"k": "f",
+"t": "Loop Guard"
+},
+{
+"k": "g",
+"t": "RootFast"
+}
+],
+"answer": [
+"b",
+"d",
+"e"
+],
+"why": "d) UplinkFast e) BackboneFast"
+},
+{
+"day": 22,
+"lesson": "Day 22 - Rapid Spanning Tree Protocol",
+"note": "study/ccna/day-22-rapid-stp/rapid-stp",
+"title": "Edge port command",
+"q": "You want to configure an 802.1w edge port so hosts connected to the interface can begin sending traffic immediately. Which command should you use?",
+"options": [
+{
+"k": "a",
+"t": "`spanning-tree link-type edge`"
+},
+{
+"k": "b",
+"t": "`spanning-tree mode edge`"
+},
+{
+"k": "c",
+"t": "`spanning-tree link-type portfast`"
+},
+{
+"k": "d",
+"t": "`spanning-tree portfast`"
+}
+],
+"answer": [
+"d"
+],
+"why": "- d) `spanning-tree portfast`"
+},
+{
+"day": 22,
+"lesson": "Day 22 - Rapid Spanning Tree Protocol",
+"note": "study/ccna/day-22-rapid-stp/rapid-stp",
+"title": "Port roles and link types",
+"q": "Identify: - The root bridge. - The RSTP port role of each switch port. - The appropriate RSTP link type of each connection.",
+"answerText": "- Root bridge: SW1. - Edge links are host-facing links. - Point-to-point links are full-duplex switch-to-switch links. - Shared links are hub/half-duplex segments. - Port roles shown in the diagram: root, designated, alternate, backup."
+},
+{
+"day": 22,
+"lesson": "Day 22 - Rapid Spanning Tree Protocol",
+"note": "study/ccna/day-22-rapid-stp/rapid-stp",
+"title": "PortFast convergence",
+"q": "Which optional STP feature reduces convergence time by immediately placing edge ports into a forwarding state?",
+"options": [
+{
+"k": "a",
+"t": "Root Guard"
+},
+{
+"k": "b",
+"t": "BPDU Guard"
+},
+{
+"k": "c",
+"t": "PortFast"
+},
+{
+"k": "d",
+"t": "BPDU Filter"
+},
+{
+"k": "e",
+"t": "Loop Guard"
+}
+],
+"answer": [
+"c"
+],
+"why": "- c) PortFast"
+},
+{
+"day": 23,
+"lesson": "Day 23 - EtherChannel",
+"note": "study/ccna/day-23-etherchannel/etherchannel",
+"title": "EtherChannel mode combinations",
+"q": "Which `channel-group` mode combinations will result in an operational EtherChannel? Choose three.",
+"options": [
+{
+"k": "a",
+"t": "`on - on`"
+},
+{
+"k": "b",
+"t": "`passive - passive`"
+},
+{
+"k": "c",
+"t": "`desirable - auto`"
+},
+{
+"k": "d",
+"t": "`auto - auto`"
+},
+{
+"k": "e",
+"t": "`active - desirable`"
+},
+{
+"k": "f",
+"t": "`on - desirable`"
+},
+{
+"k": "g",
+"t": "`active - active`"
+}
+],
+"answer": [
+"a",
+"c",
+"g"
+],
+"why": "c) `desirable - auto` g) `active - active` Why: Static EtherChannel only works with `on - on`. PAgP forms with `desirable - auto` or `desirable - desirable`. LACP forms with `active - passive` or `active - active`."
+},
+{
+"day": 23,
+"lesson": "Day 23 - EtherChannel",
+"note": "study/ccna/day-23-etherchannel/etherchannel",
+"title": "Summary flag",
+"q": "In the output of `show etherchannel summary`, you notice that the physical interfaces in the EtherChannel have the flag `(P)` next to them. What does this mean?",
+"options": [
+{
+"k": "a",
+"t": "The interfaces are in LACP passive mode."
+},
+{
+"k": "b",
+"t": "The interfaces are bundled in the port-channel."
+},
+{
+"k": "c",
+"t": "The interfaces are paused until the other switch's EtherChannel is configured."
+},
+{
+"k": "d",
+"t": "The EtherChannel is a Layer 2 EtherChannel."
+}
+],
+"answer": [
+"b"
+],
+"why": "- b) The interfaces are bundled in the port-channel."
+},
+{
+"day": 23,
+"lesson": "Day 23 - EtherChannel",
+"note": "study/ccna/day-23-etherchannel/etherchannel",
+"title": "Matching member parameters",
+"q": "Which member interface parameters need to match to form an EtherChannel? Choose two.",
+"options": [
+{
+"k": "a",
+"t": "Interface ID"
+},
+{
+"k": "b",
+"t": "IP address"
+},
+{
+"k": "c",
+"t": "Interface speed"
+},
+{
+"k": "d",
+"t": "Switchport mode (access/trunk)"
+}
+],
+"answer": [
+"c",
+"d"
+],
+"why": "d) Switchport mode (access/trunk) Other important matching items include duplex, and for trunks, native/allowed VLAN settings."
+},
+{
+"day": 23,
+"lesson": "Day 23 - EtherChannel",
+"note": "study/ccna/day-23-etherchannel/etherchannel",
+"title": "Mismatched EtherChannel protocols",
+"q": "You issue the commands shown in the image on SwitchA and SwitchB. Which statement is true about the resulting EtherChannel link between SwitchA and SwitchB? Select the best answer.",
+"options": [
+{
+"k": "a",
+"t": "A link is formed using LACP because it was configured first and has priority."
+},
+{
+"k": "b",
+"t": "No link is formed."
+},
+{
+"k": "c",
+"t": "A link is formed using PAgP because it was configured last and has priority."
+},
+{
+"k": "d",
+"t": "A link is formed without an aggregation protocol."
+}
+],
+"answer": [
+"b"
+],
+"why": "Why: EtherChannel negotiation methods must be compatible on both sides. LACP, PAgP, and static `on` do not automatically negotiate with each other."
+},
+{
+"day": 24,
+"lesson": "Dynamic Routing",
+"note": "study/ccna/day-24-dynamic-routing/dynamic-routing",
+"title": "Administrative Distance",
+"q": "R1 learns four routes to `192.168.1.0/24` through multiple routing protocols: RIP, EIGRP, OSPF, and IS-IS. Which route/routes will be added to the route table?",
+"options": [
+{
+"k": "a",
+"t": "RIP route only"
+},
+{
+"k": "b",
+"t": "EIGRP route only"
+},
+{
+"k": "c",
+"t": "OSPF route only"
+},
+{
+"k": "d",
+"t": "IS-IS route only"
+},
+{
+"k": "e",
+"t": "RIP and EIGRP routes, because both are distance vector protocols"
+},
+{
+"k": "f",
+"t": "OSPF and IS-IS routes, because both are link state protocols"
+},
+{
+"k": "g",
+"t": "All four routes will be added"
+}
+],
+"answer": [
+"b"
+],
+"why": "EIGRP has the lowest AD of the listed IGPs: EIGRP: `90` OSPF: `110` IS-IS: `115` RIP: `120`"
+},
+{
+"day": 24,
+"lesson": "Dynamic Routing",
+"note": "study/ccna/day-24-dynamic-routing/dynamic-routing",
+"title": "Routing by Rumor",
+"q": "Which type of routing protocol is also known as routing by rumor?",
+"options": [
+{
+"k": "a",
+"t": "Link state protocols"
+},
+{
+"k": "b",
+"t": "Path vector protocols"
+},
+{
+"k": "c",
+"t": "Distance vector protocols"
+},
+{
+"k": "d",
+"t": "Interior gateway protocols"
+}
+],
+"answer": [
+"c"
+],
+"why": "Distance vector routers learn route information from neighbors instead of building a full topology map."
+},
+{
+"day": 24,
+"lesson": "Dynamic Routing",
+"note": "study/ccna/day-24-dynamic-routing/dynamic-routing",
+"title": "ECMP",
+"q": "R1 learns two routes to `172.16.0.0/16` via RIP, one via `10.0.0.1` and the other via `10.1.0.1`. Both routes are 5 hops away. Which route/routes will be entered into the routing table?",
+"options": [
+{
+"k": "a",
+"t": "Both routes"
+},
+{
+"k": "b",
+"t": "Only the route via `10.0.0.1`"
+},
+{
+"k": "c",
+"t": "Only the route via `10.1.0.1`"
+},
+{
+"k": "d",
+"t": "Neither route will be added because RIP's AD value is too high"
+}
+],
+"answer": [
+"a"
+],
+"why": "Both routes are learned by RIP and both have the same metric, so both can be installed using ECMP."
+},
+{
+"day": 24,
+"lesson": "Dynamic Routing",
+"note": "study/ccna/day-24-dynamic-routing/dynamic-routing",
+"title": "Longest Prefix Match",
+"q": "Router A receives a packet with destination `10.0.0.14`. Which route from Router A's routing table is used?",
+"options": [
+{
+"k": "a",
+"t": "RIP route, because it has the highest administrative distance"
+},
+{
+"k": "b",
+"t": "OSPF route, because it has the longest prefix length"
+},
+{
+"k": "c",
+"t": "Static route, because static routes are preferred over dynamic routes"
+},
+{
+"k": "d",
+"t": "EIGRP route, because it has the lowest administrative distance"
+}
+],
+"answer": [
+"b"
+],
+"why": "The router checks longest prefix match before administrative distance. More specific routes beat less specific routes, even if the less specific route has a lower AD."
+},
+{
+"day": 25,
+"lesson": "RIP and EIGRP",
+"note": "study/ccna/day-25-rip-eigrp/RIP-EIGRP",
+"title": "RIP Default Route Advertisement",
+"q": "R1 and R2 both use RIP to share routes. R1 has a default route to the Internet that you want to advertise to R2. Which command should you use?",
+"options": [
+{
+"k": "a",
+"t": "`R1(config-router)# default-information originate`"
+},
+{
+"k": "b",
+"t": "`R1(config-router)# network 203.0.113.0`"
+},
+{
+"k": "c",
+"t": "`R2(config)# ip route 0.0.0.0 0.0.0.0 10.0.12.1`"
+},
+{
+"k": "d",
+"t": "`R2(config-router)# default-information originate`"
+}
+],
+"answer": [
+"a"
+],
+"why": "R1 already has the default route. `default-information originate` advertises that default route into RIP so R2 can learn it."
+},
+{
+"day": 25,
+"lesson": "RIP and EIGRP",
+"note": "study/ccna/day-25-rip-eigrp/RIP-EIGRP",
+"title": "EIGRP Wildcard Mask",
+"q": "R1's G1/0 interface has an IP address of `172.20.20.17` and its G2/0 interface has an IP address of `172.26.20.12`. Which network command will activate EIGRP on both interfaces?",
+"options": [
+{
+"k": "a",
+"t": "`R1(config-router)# network 128.0.0.0 127.255.255.255`"
+},
+{
+"k": "b",
+"t": "`R1(config-router)# network 172.16.0.0 0.0.255.255`"
+},
+{
+"k": "c",
+"t": "`R1(config-router)# network 172.20.0.0 0.0.127.255`"
+},
+{
+"k": "d",
+"t": "`R1(config-router)# network 172.20.0.0 0.3.255.255`"
+}
+],
+"answer": [
+"a"
+],
+"why": "This wildcard only requires the first bit to match. Both `172.20.20.17` and `172.26.20.12` start with the same first bit pattern that matches the `128.0.0.0 127.255.255.255` range."
+},
+{
+"day": 25,
+"lesson": "RIP and EIGRP",
+"note": "study/ccna/day-25-rip-eigrp/RIP-EIGRP",
+"title": "EIGRP Router ID",
+"q": "What is the correct order of priority when determining the EIGRP router ID?",
+"options": [
+{
+"k": "a",
+"t": "Highest loopback interface address, highest physical interface address, manual configuration"
+},
+{
+"k": "b",
+"t": "Highest physical interface address, highest loopback interface address, manual configuration"
+},
+{
+"k": "c",
+"t": "Manual configuration, highest physical interface address, highest loopback interface address"
+},
+{
+"k": "d",
+"t": "Manual configuration, highest loopback interface address, highest physical interface address"
+}
+],
+"answer": [
+"d"
+],
+"why": "Manual router ID wins first. If there is no manual router ID, EIGRP uses the highest loopback IP. If there is no loopback, it uses the highest physical interface IP."
+},
+{
+"day": 25,
+"lesson": "RIP and EIGRP",
+"note": "study/ccna/day-25-rip-eigrp/RIP-EIGRP",
+"title": "Administrative Distance",
+"q": "In which situation does a router use AD values to determine route selection?",
+"options": [
+{
+"k": "a",
+"t": "When multiple routes to different destination networks are received, and each route is received from a different routing protocol."
+},
+{
+"k": "b",
+"t": "When multiple routes to the same destination network are received, and all routes are received from the same routing protocol."
+},
+{
+"k": "c",
+"t": "When multiple routes to different destination networks are received, and all routes are received from the same routing protocol."
+},
+{
+"k": "d",
+"t": "When multiple routes to the same destination network are received, and each route is received from a different routing protocol."
+}
+],
+"answer": [
+"d"
+],
+"why": "AD chooses between route sources/protocols. Metric chooses between routes learned by the same protocol."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "OSPF Statements",
+"q": "Which of the following statements about OSPF are not true? Select two.",
+"options": [
+{
+"k": "a",
+"t": "In multi-area OSPF networks, all non-backbone areas must have an ABR connected to area 0."
+},
+{
+"k": "b",
+"t": "Single-area OSPF must use area 0."
+},
+{
+"k": "c",
+"t": "Two OSPF routers with different process IDs can become OSPF neighbors."
+},
+{
+"k": "d",
+"t": "The OSPF area must be specified in the `network` command."
+},
+{
+"k": "e",
+"t": "An ASBR connects the internal OSPF network to networks outside of the OSPF domain."
+},
+{
+"k": "f",
+"t": "The OSPF process ID must match the area number."
+}
+],
+"answer": [
+"b",
+"f"
+],
+"why": "Area 0 is best practice and the CCNA focus, but single-area OSPF does not strictly have to use area 0. The process ID is locally significant and does not need to match the area number."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "OSPF Network Command",
+"q": "You want to activate OSPF on R1's G0/1 and G0/2 interfaces with a single command. G0/1 IP: `10.0.12.1/28` G0/2 IP: `10.0.13.1/26` Which command should you use on R1?",
+"options": [
+{
+"k": "a",
+"t": "`R1(config-router)# network 10.0.12.0 0.0.0.255 area 0`"
+},
+{
+"k": "b",
+"t": "`R1(config-router)# network 10.0.12.0 0.0.0.254 area 0`"
+},
+{
+"k": "c",
+"t": "`R1(config-router)# network 10.0.12.0 0.0.1.255 area 0`"
+},
+{
+"k": "d",
+"t": "`R1(config-router)# network 10.0.8.0 0.0.3.255 area 0`"
+}
+],
+"answer": [
+"c"
+],
+"why": "This range covers both `10.0.12.1` and `10.0.13.1`, so it activates OSPF on both interfaces with one command."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "OSPF Router Types",
+"q": "Answer the following questions about the OSPF network shown in the image: 1. How many backbone routers are there? 2. How many ABRs are there? 3. How many ASBRs are there?",
+"answerText": "1. Backbone routers: 4 2. ABRs: 3 3. ASBRs: 1 Backbone routers are connected to Area 0. ABRs connect multiple OSPF areas. The ASBR connects the OSPF domain to an external network."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "OSPF ASBR Command",
+"q": "Which command will make R1 an OSPF ASBR? a. R1(config-router)# network 10.0.0.0 0.0.0.255 area 0 R1(config-router)# network 10.0.1.0 0.0.0.255 area 1 b. R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.2 R1(config)# router ospf 1 R1(config-router)# default-information originate c. R1(config-router)# network 0.0.0.0 255.255.255.255 area 0 d. R1(config-router)# default-route originate",
+"code": "R1(config-router)# network 10.0.0.0 0.0.0.255 area 0\nR1(config-router)# network 10.0.1.0 0.0.0.255 area 1",
+"answerText": "b. Configure a static default route, enter OSPF, then use `default-information originate` Advertising a default route into OSPF makes R1 an ASBR because it is connecting the OSPF domain to an external route/source."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "OSPF Router ID Command",
+"q": "Which command can be used to manually configure the OSPF router ID?",
+"code": "R1(config)# interface loopback0\nR1(config-if)# ip address 1.1.1.1 255.255.255.255",
+"options": [
+{
+"k": "a",
+"t": "`R1(config-router)# router-id 1.1.1.1`"
+},
+{
+"k": "b",
+"t": "`R1(config-router)# ospf router-id 1.1.1.1`"
+},
+{
+"k": "d",
+"t": "`R1(config-router)# ospf router id 1.1.1.1`"
+}
+],
+"answer": [
+"a"
+],
+"why": "The manual OSPF router ID command is `router-id <router-id>` from OSPF router configuration mode."
+},
+{
+"day": 26,
+"lesson": "OSPF Part 1",
+"note": "study/ccna/day-26-ospf-1/ospf-1",
+"title": "Default Information Originate",
+"q": "You issue the `default-information originate` command on RouterA. Which statements are true? Select two.",
+"options": [
+{
+"k": "a",
+"t": "OSPF will advertise RouterA's gateway of last resort."
+},
+{
+"k": "b",
+"t": "RouterA will become the OSPF ABR."
+},
+{
+"k": "c",
+"t": "OSPF will summarize all of RouterA's directly connected routes."
+},
+{
+"k": "d",
+"t": "RouterA will become the OSPF ASBR."
+},
+{
+"k": "e",
+"t": "OSPF will redistribute all of RouterA's directly connected routes."
+}
+],
+"answer": [
+"a",
+"d"
+],
+"why": "`default-information originate` injects the default route into OSPF. The router advertising an external/default route into OSPF becomes an ASBR."
+},
+{
+"day": 27,
+"lesson": "OSPF Part 2",
+"note": "study/ccna/day-27-ospf-2/ospf-2",
+"title": "Default OSPF Cost",
+"q": "Which statement about OSPF's default cost is correct?",
+"options": [
+{
+"k": "a",
+"t": "All interfaces have the same cost."
+},
+{
+"k": "b",
+"t": "Ethernet and FastEthernet interfaces have the same cost."
+},
+{
+"k": "c",
+"t": "FastEthernet, Gigabit Ethernet, and 10Gig Ethernet interfaces have the same cost."
+},
+{
+"k": "d",
+"t": "Ethernet, FastEthernet, Gigabit Ethernet, and 10Gig Ethernet interfaces have the same cost."
+}
+],
+"answer": [
+"c"
+],
+"why": "The default reference bandwidth is `100 Mbps`. Any calculated value below `1` becomes `1`, so FastEthernet and faster links all default to cost `1`."
+},
+{
+"day": 27,
+"lesson": "OSPF Part 2",
+"note": "study/ccna/day-27-ospf-2/ospf-2",
+"title": "Exstart State",
+"q": "In which OSPF neighbor state are the primary/secondary roles decided? Older material may call these master/slave roles.",
+"options": [
+{
+"k": "a",
+"t": "Exstart"
+},
+{
+"k": "b",
+"t": "2-Way"
+},
+{
+"k": "c",
+"t": "Exchange"
+},
+{
+"k": "d",
+"t": "Loading"
+}
+],
+"answer": [
+"a"
+],
+"why": "In Exstart, routers decide which side controls the initial DBD exchange. Newer terminology is primary/secondary; older terminology is master/slave."
+},
+{
+"day": 27,
+"lesson": "OSPF Part 2",
+"note": "study/ccna/day-27-ospf-2/ospf-2",
+"title": "OSPF Cost of 100",
+"q": "Which command can be used to make a FastEthernet interface have an OSPF cost of `100`?",
+"options": [
+{
+"k": "a",
+"t": "`R1(config-router)# auto-cost reference-bandwidth 100`"
+},
+{
+"k": "b",
+"t": "`R1(config-router)# auto-cost reference-bandwidth 1000`"
+},
+{
+"k": "c",
+"t": "`R1(config-router)# auto-cost reference-bandwidth 10000`"
+},
+{
+"k": "d",
+"t": "`R1(config-router)# auto-cost reference-bandwidth 100000`"
+}
+],
+"answer": [
+"c"
+],
+"why": "FastEthernet is `100 Mbps`. `10000 / 100 = 100`, so a `10000 Mbps` reference bandwidth makes FastEthernet cost `100`."
+},
+{
+"day": 27,
+"lesson": "OSPF Part 2",
+"note": "study/ccna/day-27-ospf-2/ospf-2",
+"title": "Hello and Dead Timers",
+"q": "What are the default OSPF Hello / Dead timers on an Ethernet connection? All times are in seconds.",
+"options": [
+{
+"k": "a",
+"t": "Hello: `2`, Dead: `20`"
+},
+{
+"k": "b",
+"t": "Hello: `10`, Dead: `40`"
+},
+{
+"k": "c",
+"t": "Hello: `30`, Dead: `120`"
+},
+{
+"k": "d",
+"t": "Hello: `60`, Dead: `180`"
+}
+],
+"answer": [
+"b"
+],
+"why": "On Ethernet, the default OSPF Hello timer is `10` seconds and the default Dead timer is `40` seconds."
+},
+{
+"day": 27,
+"lesson": "OSPF Part 2",
+"note": "study/ccna/day-27-ospf-2/ospf-2",
+"title": "Reference Bandwidth Route Cost",
+"q": "You administer the OSPF network shown in the image. The `auto-cost reference-bandwidth 1000` command has been issued on every router in the network. What is the cost of the route from RouterA to RouterC?",
+"options": [
+{
+"k": "a",
+"t": "`11`"
+},
+{
+"k": "b",
+"t": "`3`"
+},
+{
+"k": "c",
+"t": "`12`"
+},
+{
+"k": "d",
+"t": "`2`"
+},
+{
+"k": "e",
+"t": "`20`"
+}
+],
+"answer": [
+"b"
+],
+"why": "With reference bandwidth `1000`, each `1 Gbps` link has cost `1`. The best path from RouterA to RouterC uses three `1 Gbps` exit interfaces, so the total cost is `3`."
+},
+{
+"day": 28,
+"lesson": "OSPF Part 3",
+"note": "study/ccna/day-28-ospf-3/ospf-3",
+"title": "Point-to-Point vs Broadcast",
+"q": "Which option states a characteristic of the OSPF point-to-point network type that is different than the OSPF broadcast network type?",
+"options": [
+{
+"k": "a",
+"t": "DR/BDR elections are held."
+},
+{
+"k": "b",
+"t": "DR/BDR elections are not held."
+},
+{
+"k": "c",
+"t": "Neighbors are dynamically discovered."
+},
+{
+"k": "d",
+"t": "Neighbors are not dynamically discovered."
+}
+],
+"answer": [
+"b"
+],
+"why": "Point-to-point OSPF dynamically discovers neighbors, but it does not elect a DR/BDR."
+},
+{
+"day": 28,
+"lesson": "OSPF Part 3",
+"note": "study/ccna/day-28-ospf-3/ospf-3",
+"title": "DR Full Adjacencies",
+"q": "There is an OSPF broadcast network with 5 connected routers. R1 is the DR on its G0/0 interface. How many FULL OSPF adjacencies does R1 have on the interface?",
+"options": [
+{
+"k": "a",
+"t": "`1`, with the BDR."
+},
+{
+"k": "b",
+"t": "`2`, with the DR and BDR."
+},
+{
+"k": "c",
+"t": "`4`, with all neighbors."
+},
+{
+"k": "d",
+"t": "`5`, with all routers connected to the segment."
+}
+],
+"answer": [
+"c"
+],
+"why": "On a broadcast segment, the DR forms a full adjacency with every other router on the segment."
+},
+{
+"day": 28,
+"lesson": "OSPF Part 3",
+"note": "study/ccna/day-28-ospf-3/ospf-3",
+"title": "OSPF Neighbor Requirements",
+"q": "Which of the following are requirements for routers to become OSPF neighbors? Select two.",
+"options": [
+{
+"k": "a",
+"t": "Hello and Dead timers must match."
+},
+{
+"k": "b",
+"t": "OSPF process IDs must match."
+},
+{
+"k": "c",
+"t": "OSPF router IDs must match."
+},
+{
+"k": "d",
+"t": "Interfaces must be in the same area."
+},
+{
+"k": "e",
+"t": "Interfaces must be in different areas."
+},
+{
+"k": "f",
+"t": "Interfaces must be in different subnets."
+}
+],
+"answer": [
+"a",
+"d"
+],
+"why": "OSPF process IDs do not need to match. Router IDs must be unique, not matching."
+},
+{
+"day": 28,
+"lesson": "OSPF Part 3",
+"note": "study/ccna/day-28-ospf-3/ospf-3",
+"title": "LSA Type Generated by DR",
+"q": "Which OSPF LSA type is generated only by the DR of a multi-access network, such as the broadcast network type?",
+"options": [
+{
+"k": "a",
+"t": "Type 1"
+},
+{
+"k": "b",
+"t": "Type 2"
+},
+{
+"k": "c",
+"t": "Type 3"
+},
+{
+"k": "d",
+"t": "Type 5"
+}
+],
+"answer": [
+"b"
+],
+"why": "Type 2 Network LSAs are generated by the DR of a multi-access network."
+},
+{
+"day": 28,
+"lesson": "OSPF Part 3",
+"note": "study/ccna/day-28-ospf-3/ospf-3",
+"title": "Non-Preemptive DR/BDR",
+"q": "R1 is connected to an OSPF broadcast network on its G0/0 interface. R4 is the DR of the segment and R3 is the BDR. All routers on the segment have the default OSPF priority. You issue the `ip ospf priority 100` command on R1's G0/0 to make it the DR. Which statements are true about the network after you issue the command? Select two.",
+"options": [
+{
+"k": "a",
+"t": "R1 is the DR."
+},
+{
+"k": "b",
+"t": "R1 is the BDR."
+},
+{
+"k": "c",
+"t": "R1 is still a DROther because its priority is not high enough."
+},
+{
+"k": "d",
+"t": "If you issue the `clear ip ospf process` command on R4, R1 will become the BDR."
+},
+{
+"k": "e",
+"t": "If you issue the `clear ip ospf process` command on R4, R1 will become the DR."
+},
+{
+"k": "f",
+"t": "The DR and BDR of the network are unchanged."
+}
+],
+"answer": [
+"d",
+"f"
+],
+"why": "DR/BDR election is non-preemptive, so changing R1's priority does not immediately replace the current DR/BDR. If R4 is reset, the existing BDR R3 becomes DR, then R1 can become the new BDR."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "HSRP v1 Virtual MAC",
+"q": "Which of the following is an HSRP version 1 virtual MAC address?",
+"options": [
+{
+"k": "a",
+"t": "`0000.0c9f.fa01`"
+},
+{
+"k": "b",
+"t": "`0000.0c07.0101`"
+},
+{
+"k": "c",
+"t": "`0000.0c9f.f001`"
+},
+{
+"k": "d",
+"t": "`0000.0c07.acab`"
+}
+],
+"answer": [
+"d"
+],
+"why": "HSRP v1 virtual MAC format is `0000.0c07.acXX`."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "VRRP Virtual MAC",
+"q": "Which of the following is a VRRP virtual MAC address?",
+"options": [
+{
+"k": "a",
+"t": "`0000.5e00.010a`"
+},
+{
+"k": "b",
+"t": "`0007.b400.0101`"
+},
+{
+"k": "c",
+"t": "`0000.0c9f.ffff`"
+},
+{
+"k": "d",
+"t": "`0001.5e00.5e01`"
+}
+],
+"answer": [
+"a"
+],
+"why": "VRRP virtual MAC format is `0000.5e00.01XX`."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "VRRP Roles",
+"q": "Which of the following are valid VRRP router roles? Select two.",
+"options": [
+{
+"k": "a",
+"t": "active"
+},
+{
+"k": "b",
+"t": "backup"
+},
+{
+"k": "c",
+"t": "active virtual gateway"
+},
+{
+"k": "d",
+"t": "master"
+},
+{
+"k": "e",
+"t": "standby"
+},
+{
+"k": "f",
+"t": "active virtual forwarder"
+}
+],
+"answer": [
+"b",
+"d"
+],
+"why": "VRRP uses master/backup terminology."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "New Active Router Messages",
+"q": "When the HSRP standby router becomes the new active router, what kind of messages does it send?",
+"options": [
+{
+"k": "a",
+"t": "HSRP Hello"
+},
+{
+"k": "b",
+"t": "Gratuitous ARP"
+},
+{
+"k": "c",
+"t": "ARP Request"
+},
+{
+"k": "d",
+"t": "ARP Reply"
+}
+],
+"answer": [
+"b"
+],
+"why": "The new active router sends gratuitous ARP so switches update their MAC address tables."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "HSRP Purpose",
+"q": "Which statement accurately describes HSRP? Select the best answer.",
+"options": [
+{
+"k": "a",
+"t": "It allows you to configure a different default gateway address on each end host."
+},
+{
+"k": "b",
+"t": "It allows multiple routers to load-balance traffic for hosts in a subnet."
+},
+{
+"k": "c",
+"t": "It provides a redundant default gateway address for hosts in a subnet."
+},
+{
+"k": "d",
+"t": "Each router selects a unique virtual IP and MAC address."
+}
+],
+"answer": [
+"c"
+],
+"why": "HSRP lets hosts use one virtual default gateway even if the active router fails."
+},
+{
+"day": 29,
+"lesson": "First-Hop Redundancy Protocols",
+"note": "study/ccna/day-29-first-hop-redun/first-hop-redundancy-protocols",
+"title": "HSRP Statements",
+"q": "Which statements are true regarding HSRP? Select two.",
+"options": [
+{
+"k": "a",
+"t": "One router is elected as the master router, and all other routers are placed in the backup state."
+},
+{
+"k": "b",
+"t": "In an HSRP group, only one virtual IP address is used but multiple virtual MAC addresses are used."
+},
+{
+"k": "c",
+"t": "One router is elected as the active router, and another router is elected as the standby router."
+},
+{
+"k": "d",
+"t": "In an HSRP group, only one virtual IP address and one virtual MAC address is used."
+},
+{
+"k": "e",
+"t": "All routers in an HSRP group can participate by forwarding a portion of the traffic."
+}
+],
+"answer": [
+"c",
+"d"
+],
+"why": "HSRP elects one active and one standby router per group. One virtual IP and one virtual MAC are used for the group."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "What prompt indicates User EXEC? Privileged EXEC? Global configuration?",
+"answerText": "`>` — User EXEC. `#` — Privileged EXEC. `(config)#` — global config."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "Which command enters privileged mode from user EXEC?",
+"answerText": "`enable`."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "What is the difference between running config and startup config (where each lives)?",
+"answerText": "Running = active in RAM. Startup = saved in NVRAM for next boot."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "Name two ways to save running configuration to startup configuration.",
+"answerText": "Examples: `copy running-config startup-config`, `write`, `write memory`."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "Which is preferred for the enable password: `enable password` or `enable secret`? Why?",
+"answerText": "`enable secret` — stored as a strong hash (preferred over legacy `enable password`)."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "What does `do` let you do from configuration mode? Give an example.",
+"answerText": "Run a privileged EXEC command without leaving config, e.g. `do show running-config`."
+},
+{
+"day": 3,
+"lesson": "Day 4 — Cisco IOS CLI intro",
+"note": "study/ccna/day-3-cli-intro/cli_intro",
+"title": "",
+"q": "Typical console serial settings: baud rate, data bits, parity, stop bits (common shorthand).",
+"answerText": "9600 baud, 8 data bits, no parity, 1 stop bit — 8N1."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Exam topic",
+"q": "What CCNA objective does this lesson cover?",
+"answerText": "1.5 Compare TCP to UDP."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Port ranges",
+"q": "What are the three IANA port ranges and their names?",
+"answerText": "0–1023 well-known; 1024–49151 registered; 49152–65535 ephemeral/dynamic."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Ephemeral ports",
+"q": "Why does PC1 use a different source port for each new TCP session to the same web server?",
+"answerText": "Session multiplexing — distinguish multiple simultaneous connections (tabs/sessions) to the same dst port."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "TCP reliability",
+"q": "How does TCP ensure the destination received each segment?",
+"answerText": "Acknowledgments — unacknowledged segments are retransmitted."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Three-way handshake",
+"q": "List the three steps of the TCP connection establishment handshake (flags).",
+"answerText": "SYN → SYN-ACK → ACK."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Four-way terminate",
+"q": "What flag starts TCP connection teardown?",
+"answerText": "FIN (first step from the closing host)."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Header fields",
+"q": "Name four important TCP header fields from your notes.",
+"answerText": "Any four: source port, destination port, sequence number, acknowledgment number, flags (SYN/ACK/FIN), window size."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Flow control",
+"q": "Which TCP header field controls how fast the sender transmits?",
+"answerText": "Window size."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "TCP vs UDP",
+"q": "Name two differences between TCP and UDP for the exam.",
+"answerText": "Any two: TCP connection-oriented vs UDP connectionless; TCP reliable vs UDP best-effort; TCP sequencing/flow control vs UDP none; TCP higher overhead vs UDP lower."
+},
+{
+"day": 30,
+"lesson": "TCP & UDP",
+"note": "study/ccna/day-30-tcp-udp/tcp-udp",
+"title": "Layer scope",
+"q": "Does a router modify TCP headers when forwarding? Which layer is end-to-end between applications?",
+"answerText": "Routers do not process TCP — they work at Layer 3. Transport (Layer 4) is process-to-process end-to-end between hosts."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Size",
+"q": "How many bits is an IPv6 address? How does that compare to IPv4?",
+"answerText": "128 bits — 4 times IPv4’s 32 bits."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Why IPv6?",
+"q": "Name two temporary IPv4 workarounds your notes mention before IPv6 adoption.",
+"answerText": "Any two: VLSM, private IPv4, NAT (temporary until IPv6 is mainstream)."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Shortening",
+"q": "What two rules shorten an IPv6 address? What is the limitation on `::`?",
+"answerText": "(1) Remove leading zeros in each hextet. (2) Replace one contiguous run of all-zero hextets with `::`. Only one `::` allowed per address."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "/64 prefix",
+"q": "Given `2001:0DB8:8B00:0001:AAAA:BBBB:CCCC:DDDD/64`, what is the network prefix (shortened)?",
+"answerText": "`2001:DB8:8B00:1::/64` — zero the last four hextets (interface ID)."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Hex conversion",
+"q": "Convert `0b11011011` to hexadecimal.",
+"answerText": "`0xDB` — `1101`=D, `1011`=B."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Global unicast layout",
+"q": "In a typical enterprise `/48` assignment, how many bits are the global prefix, subnet ID, and interface ID?",
+"answerText": "48 global routing prefix + 16 subnet identifier + 64 interface identifier."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Commands",
+"q": "What global command enables IPv6 routing? What command shows a brief IPv6 interface summary?",
+"answerText": "`ipv6 unicast-routing` (global config); `show ipv6 interface brief`."
+},
+{
+"day": 31,
+"lesson": "IPv6 Part 1",
+"note": "study/ccna/day-31-ipv6-1/ipv6-1",
+"title": "Documentation range",
+"q": "What is `2001:db8::/32` reserved for?",
+"answerText": "Documentation and examples only — not for production use."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "EUI-64",
+"q": "R1 G0/1 MAC is `0D2A.4FA3.00B1`. After `ipv6 address 2001:db8:0:1::/64 eui-64`, what is G0/1’s global address?",
+"options": [
+{
+"k": "a",
+"t": "`2001:db8:0:1:0B2A:4FFF:FFA3:B1`"
+},
+{
+"k": "b",
+"t": "`2001:db8:0:1:C2A:4FFF:FEA3:B1`"
+},
+{
+"k": "c",
+"t": "`2001:db8:0:1:0F2A:4FFF:FFA3:B1`"
+},
+{
+"k": "d",
+"t": "`2001:db8:0:1:F2A:4FFF:FEA3:B1`"
+}
+],
+"answer": [
+"d"
+],
+"why": "d. `2001:db8:0:1:F2A:4FFF:FEA3:B1` — `0D` → flip 7th bit → `0F`; insert `FFFE` between MAC halves."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "Multicast — all routers",
+"q": "R3 sends an IPv6 multicast to all other routers on the local subnet. Destination address?",
+"options": [
+{
+"k": "a",
+"t": "`FF01::1`"
+},
+{
+"k": "b",
+"t": "`FF01::2`"
+},
+{
+"k": "c",
+"t": "`FF02::1`"
+},
+{
+"k": "d",
+"t": "`FF02::2`"
+}
+],
+"answer": [
+"d"
+],
+"why": "d. `FF02::2` — link-local scope (`FF02`), all routers (suffix `::2`)."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "ULA global ID",
+"q": "Which portion of `FD89:3B12:3794:0020:0000:0000:2347:0001/64` is the global ID?",
+"options": [
+{
+"k": "a",
+"t": "`FD89:3B12:3794`"
+},
+{
+"k": "b",
+"t": "`89:3B12:3794`"
+},
+{
+"k": "c",
+"t": "`0020`"
+},
+{
+"k": "d",
+"t": "`3B12`"
+}
+],
+"answer": [
+"b"
+],
+"why": "b. `89:3B12:3794` — 40 bits after the `FD` ULA prefix (not including `FD` or subnet ID `0020`)."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "ipv6 enable",
+"q": "What address type is auto-configured when you use `ipv6 enable` on an interface?",
+"options": [
+{
+"k": "a",
+"t": "Unique local"
+},
+{
+"k": "b",
+"t": "Node-local"
+},
+{
+"k": "c",
+"t": "Link-local"
+},
+{
+"k": "d",
+"t": "EUI-64"
+}
+],
+"answer": [
+"c"
+],
+"why": "c. Link-local only."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "Message types",
+"q": "Match each type to its behavior: - Unicast - Broadcast - Multicast - Anycast Diagrams: (1) one-to-nearest, (2) one-to-all, (3) one-to-one, (4) one-to-many group.",
+"answerText": "- Unicast → diagram 3 (one-to-one) - Broadcast → diagram 2 (one-to-all) — note: IPv6 has no broadcast; multicast replaces it - Multicast → diagram 4 (one-to-many) - Anycast → diagram 1 (one-to-nearest)"
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "Non-routable prefixes",
+"q": "Which two IPv6 prefixes are not routable?",
+"options": [
+{
+"k": "a",
+"t": "`2000::/3`"
+},
+{
+"k": "b",
+"t": "`FE80::/10`"
+},
+{
+"k": "c",
+"t": "`FD00::/8`"
+},
+{
+"k": "d",
+"t": "`FC00::/8`"
+},
+{
+"k": "e",
+"t": "`FF05::/16`"
+},
+{
+"k": "f",
+"t": "`FF02::/16`"
+}
+],
+"answer": [
+"b",
+"f"
+],
+"why": "B `FE80::/10` and F `FF02::/16`."
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "EUI-64 steps",
+"q": "List the three manual steps to convert a MAC to an EUI-64 interface ID.",
+"answerText": "1. Split MAC in half 2. Insert `FFFE` in the middle 3. Invert the 7th bit (U/L) of the first byte"
+},
+{
+"day": 32,
+"lesson": "IPv6 Part 2",
+"note": "study/ccna/day-32-ipv6-2/ipv6-2",
+"title": "Link-local uses",
+"q": "Name two uses of link-local addresses from your notes.",
+"answerText": "Any two: OSPFv3 neighbor adjacencies, static route next-hop, NDP (IPv6 ARP replacement)."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "Representation",
+"q": "Shorten: `2001:0DB8:0000:0000:0F2A:0000:0000:00B1` (use `::` on the longest left zero run).",
+"answerText": "`2001:db8::f2a:0:0:b1` (lowercase hex preferred)."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "Header",
+"q": "What is the fixed size of the IPv6 header? What field serves the same role as IPv4 TTL?",
+"answerText": "40 bytes fixed. Hop Limit = TTL equivalent."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "Solicited-node",
+"q": "Unicast `2001:db8::78:9abc` — what is the solicited-node multicast address?",
+"answerText": "`ff02::1:ff78:9abc` (last 24 bits = `78:9abc`)."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "NDP types",
+"q": "Match: NS, NA, RS, RA → ICMPv6 types 133–136.",
+"answerText": "- RS = 133 - RA = 134 - NS = 135 - NA = 136"
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "All routers multicast",
+"q": "R3 sends to all routers on the local link. Destination address?",
+"answerText": "`FF02::2` (link-local scope, all routers)."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "SLAAC vs eui-64",
+"q": "What command enables SLAAC without manually entering a prefix?",
+"answerText": "`ipv6 address autoconfig`"
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "DAD",
+"q": "What does it mean if a host receives an NA after sending an NS to its own address during DAD?",
+"answerText": "Another device is already using that address — duplicate detected."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "IPv6 routing",
+"q": "What command enables IPv6 forwarding between networks?",
+"answerText": "`ipv6 unicast-routing` (global config)."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "Route codes",
+"q": "In `show ipv6 route`, what do `C` and `L` mean?",
+"answerText": "`C` = connected network; `L` = local `/128` host route on this router."
+},
+{
+"day": 33,
+"lesson": "IPv6 Part 3",
+"note": "study/ccna/day-33-ipv6-3/ipv6-3",
+"title": "Static routes",
+"q": "Can you configure `ipv6 route 2001:db8:0:3::/64 g0/0` (exit interface only) on an Ethernet interface?",
+"answerText": "No — directly attached static routes on Ethernet are not supported in IPv6; use recursive or fully specified."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Quiz 1 — PC1 and PC4 only",
+"q": "Which ACL, applied outbound on R2 G0/1, permits only PC1 (`192.168.1.1`) and PC4 (`192.168.2.2`) to access `10.0.1.0/24`?",
+"options": [
+{
+"k": "a",
+"t": "`10 permit 192.168.1.0 0.0.0.255` / `20 permit 192.168.2.0 0.0.0.255` / `30 deny any`"
+},
+{
+"k": "b",
+"t": "`10 permit 192.168.1.1` / `20 permit 192.168.2.2` (implicit deny)"
+},
+{
+"k": "c",
+"t": "`10 permit 192.168.1.1` / `30 permit 192.168.2.2` / `20 deny 192.168.1.0 0.0.0.255` / `50 permit any`"
+},
+{
+"k": "d",
+"t": "Mixed permit/deny subnets with conflicting order"
+}
+],
+"answer": [
+"b"
+],
+"why": "b. `10 permit 192.168.1.1` and `20 permit 192.168.2.2` — only those hosts; implicit deny blocks everyone else."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Quiz 2 — placement",
+"q": "ACL `ALLOW_PC3`: `10 permit 192.168.2.1` / `20 deny any`. Requirement: only PC3 can reach SRV2. Where applied?",
+"answerText": "R2 G0/2 outbound — standard ACL close to destination (SRV2 on `10.0.2.0/24`)."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Quiz 3 — multiple access-group",
+"q": "On R2 G0/0 you configure ACLs 10–40 and run: ip access-group 40 out ip access-group 30 out ip access-group 20 out ip access-group 10 out ACL 10: `deny 10.0.0.0 0.0.0.255` / `permit any`. What is denied?",
+"code": "ip access-group 40 out\nip access-group 30 out\nip access-group 20 out\nip access-group 10 out",
+"options": [
+{
+"k": "a",
+"t": "All traffic"
+},
+{
+"k": "b",
+"t": "Traffic from `10.0.0.0/24`"
+},
+{
+"k": "c",
+"t": "Traffic from `172.16.0.0/24`"
+},
+{
+"k": "d",
+"t": "Traffic from `192.168.0.0/24`"
+}
+],
+"answer": [
+"b"
+],
+"why": "b. Only the last `ip access-group` applies → ACL 10 → denies `10.0.0.0/24`."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Quiz 4 — inbound on R1 G0/0",
+"q": "ACL `TO_10.0.2.0/24` applied inbound on R1 G0/0. Which PCs can ping SRV2?",
+"answerText": "All PCs (d). Inbound on R1 G0/0 filters return traffic entering from the WAN; `permit any` allows echo replies from SRV2 for all sources."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Quiz 5 — no match",
+"q": "What happens if a packet matches no ACE in an ACL?",
+"options": [
+{
+"k": "a",
+"t": "Forwarded to default gateway"
+},
+{
+"k": "b",
+"t": "Checked against next ACL"
+},
+{
+"k": "c",
+"t": "Dropped"
+},
+{
+"k": "d",
+"t": "Most specific match used"
+}
+],
+"answer": [
+"c"
+],
+"why": "c. Dropped — implicit deny."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Processing order",
+"q": "True or false: ACLs are processed from the first entry to the last.",
+"answerText": "True — first ACE to last; first match wins."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Implicit deny",
+"q": "What is at the end of every ACL if you don't configure it?",
+"answerText": "Implicit `deny any` — unmatched packets dropped."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Standard ACL placement",
+"q": "Where should a standard ACL be placed relative to source and destination?",
+"answerText": "As close to the destination as possible (not the source)."
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Wildcard",
+"q": "Write the ACE to deny all of `192.168.1.0/24`.",
+"answerText": "`access-list <n> deny 192.168.1.0 0.0.0.255`"
+},
+{
+"day": 34,
+"lesson": "Standard ACLs",
+"note": "study/ccna/day-34-standard-acl/standard-acls",
+"title": "Commands",
+"q": "Write commands to create numbered ACL 1 permitting only host `192.168.1.1`, then apply it outbound on `g0/2`.",
+"answerText": "access-list 1 permit 192.168.1.1 access-list 1 deny 192.168.1.0 0.0.0.255 access-list 1 permit any interface g0/2 ip access-group 1 out *(Add deny/permit any lines as your policy requires.)*"
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Quiz 1 — PC1 only to TFTP on SRV1",
+"q": "Which ACL, applied outbound on R1 G0/0, permits only PC1 (`192.168.1.1`) to access the TFTP server on SRV1 (`10.0.1.100`)? ACL 100: `10 permit tcp host 192.168.1.1 host 10.0.1.100 eq 69` / `20 permit ip any any` ACL 101: `10 permit udp host 192.168.1.1 host 10.0.1.100 eq tftp` / `20 permit ip any any` ACL 102: `10 permit udp host 192.168.1.1 eq tftp host 10.0.1.100` / `20 deny udp any eq tftp host 10.0.1.100` / `30 permit ip any any` ACL 103: `10 permit udp host 192.168.1.1 host 10.0.1.100 eq tftp` / `20 deny udp any host 10.0.1.100 eq tftp` / `30 permit ip any any`",
+"answerText": "ACL 103. TFTP = UDP port 69 (`eq tftp`). Permit PC1 only, then deny all other UDP to SRV1 TFTP, then `permit ip any any`. - 100 wrong: TCP, not UDP - 101 wrong: `permit ip any any` lets everyone through - 102 wrong: `eq tftp` on source port, not destination"
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Quiz 2 — delete one numbered ACE",
+"q": "What effect does this have on ACL 1? R1(config)#no access-list 1 deny 10.0.2.0 0.0.0.255 Current ACL 1: access-list 1 deny 192.168.1.0 0.0.0.255 access-list 1 deny 10.0.2.0 0.0.0.255 access-list 1 deny 10.0.3.0 0.0.0.255 access-list 1 permit any",
+"code": "R1(config)#no access-list 1 deny 10.0.2.0 0.0.0.255",
+"options": [
+{
+"k": "a",
+"t": "Traffic from `10.0.2.0/24` will be permitted"
+},
+{
+"k": "b",
+"t": "ACL 1 will be deleted"
+},
+{
+"k": "c",
+"t": "The command will be rejected"
+},
+{
+"k": "d",
+"t": "Traffic to `10.0.2.0/24` will be permitted"
+}
+],
+"answer": [
+"b"
+],
+"why": "b. ACL 1 will be deleted — `no access-list <n> …` from global config removes the entire numbered ACL, not one line."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Quiz 3 — resequence",
+"q": "Which command resequenced ACL 199 from 1,2,3,4,5 → 5,15,25,35,45?",
+"options": [
+{
+"k": "a",
+"t": "`ip access-list extended resequence 199 5 10`"
+},
+{
+"k": "b",
+"t": "`ip access-list resequence 199 5 15 25 35 45`"
+},
+{
+"k": "c",
+"t": "`ip access-list resequence 199 5 10`"
+},
+{
+"k": "d",
+"t": "`ip access-list resequence extended 199 5 10`"
+}
+],
+"answer": [
+"c"
+],
+"why": "c. `ip access-list resequence 199 5 10` — start at 5, increment by 10."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Quiz 4 — block OSPF out G0/2",
+"q": "Which ACL prevents R1 from forwarding OSPF packets out of G0/2?",
+"options": [
+{
+"k": "a",
+"t": "ACL 110: `deny 89 any any`, applied in on g0/2"
+},
+{
+"k": "b",
+"t": "ACL 111: `deny 88 any any`, applied in on g0/2"
+},
+{
+"k": "c",
+"t": "ACL 112: `deny 89 any any`, applied out on g0/2"
+},
+{
+"k": "d",
+"t": "ACL 113: `deny 88 any any`, applied out on g0/2"
+}
+],
+"answer": [
+"c"
+],
+"why": "c. ACL 112 — OSPF = protocol 89, applied out on g0/2 to stop forwarding OSPF out of the interface."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Quiz 5 — fix ACL 150 (select two)",
+"q": "ACL 150 should deny HTTP/HTTPS from `192.168.1.0/24` to `10.0.2.0/24` but allow other traffic. Current config: ip access-list extended 150 deny udp 192.168.1.0 0.0.0.255 10.0.2.0 0.0.0.255 eq 80 deny udp 192.168.1.0 0.0.0.255 10.0.2.0 0.0.0.255 eq 443 permit ip any any interface g0/1 ip access-group 110 out What fixes it? (select two)",
+"code": "ip access-list extended 150\n deny udp 192.168.1.0 0.0.0.255 10.0.2.0 0.0.0.255 eq 80\n deny udp 192.168.1.0 0.0.0.255 10.0.2.0 0.0.0.255 eq 443\n permit ip any any\ninterface g0/1\n ip access-group 110 out",
+"options": [
+{
+"k": "a",
+"t": "Swap source/destination IPs"
+},
+{
+"k": "b",
+"t": "Move `permit ip any any` to the beginning"
+},
+{
+"k": "c",
+"t": "Apply the ACL inbound on G0/1, not outbound"
+},
+{
+"k": "d",
+"t": "Apply the ACL inbound on G0/0, not G0/1"
+},
+{
+"k": "e",
+"t": "Protocol should be TCP, not UDP"
+},
+{
+"k": "f",
+"t": "Port numbers should be 88 and 404"
+}
+],
+"answer": [
+"c"
+],
+"why": "HTTP/HTTPS use TCP, not UDP Traffic from `192.168.1.0/24` enters R1 on G0/1 → apply ACL inbound on G0/1 (and use ACL 150, not 110)"
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "ExSim — FTP to music servers only",
+"q": "Music Server 1: `10.10.10.1`, Music Server 2: `10.10.10.2`, Web Server: `10.10.10.20`. Requirements: - Internet → Music Servers 1 & 2: FTP only - Web Server: not restricted - Other `10.10.10.0/24` hosts: no Internet connections Already configured: `access-list 101 permit tcp any host 10.10.10.20` (outbound Fa0/0). Which additional line is best?",
+"options": [
+{
+"k": "a",
+"t": "`access-list 101 permit tcp any 10.10.10.0 0.0.0.3 eq ftp`"
+},
+{
+"k": "b",
+"t": "`access-list 101 permit tcp any 10.10.10.0 0.0.0.252 eq ftp`"
+},
+{
+"k": "c",
+"t": "`access-list 101 deny tcp any 10.10.10.0 0.0.0.255 eq ftp`"
+},
+{
+"k": "d",
+"t": "`access-list 101 permit tcp any 10.10.10.1 0.0.0.0 eq ftp`"
+}
+],
+"answer": [
+"a"
+],
+"why": "Wildcard `0.0.0.3` on `10.10.10.0` matches `.0`–`.3` (covers `.1` and `.2`). Implicit deny blocks other servers on `/24`."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Extended ACL ranges",
+"q": "What number ranges are used for extended ACLs?",
+"answerText": "100–199 and 2000–2699."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Placement",
+"q": "Where should an extended ACL be placed relative to source and destination?",
+"answerText": "As close to the source as possible."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "/32 syntax",
+"q": "How do you specify a single host (`/32`) as destination in an extended ACE?",
+"answerText": "`host <ip>` or `<ip> 0.0.0.0` (explicit wildcard)."
+},
+{
+"day": 35,
+"lesson": "Extended ACLs",
+"note": "study/ccna/day-35-extended-acl/extended-acl",
+"title": "Write an ACE",
+"q": "Write an ACE to deny HTTPS from `192.168.1.0/24` to SRV1 at `10.0.1.100`.",
+"answerText": "deny tcp 192.168.1.0 0.0.0.255 host 10.0.1.100 eq 443 *(Add `permit ip any any` and apply with `ip access-group` as needed.)*"
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "CDP timers (select two)",
+"q": "Which of the following commands show the configured CDP timers?",
+"answerText": "A and C. `show cdp` and `show cdp interface` both display the configured timer and holdtime. `show cdp neighbors` shows the holdtime counting down but not the configured value, and does not show the send timer."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "Default CDP state (select two)",
+"q": "Which of the following commands represent the default CDP state?",
+"answerText": "C and D. `cdp enable` enables CDP on an interface (default state). `cdp timer 60` sets the send interval to 60 seconds (the default). `no cdp run` disables CDP (not default). `cdp holdtime 120` is not the default — CDP default holdtime is 180 seconds."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "LLDP system capabilities",
+"q": "You issue `show lldp entry SW1` on R1. SW1 is a multilayer switch. What do you expect in the system capabilities field?",
+"options": [
+{
+"k": "a",
+"t": "System Capabilities: B"
+},
+{
+"k": "b",
+"t": "System Capabilities: B,R"
+},
+{
+"k": "c",
+"t": "System Capabilities: S"
+},
+{
+"k": "d",
+"t": "System Capabilities: S,R"
+}
+],
+"answer": [
+"b"
+],
+"why": "B — System Capabilities: B,R. B = Bridge (= switch in LLDP), R = Router. A multilayer switch has both. Note: S means Switch in CDP but does *not* exist as a capability code in LLDP."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "LLDP true statements (select two)",
+"q": "Which of the following statements about LLDP are true?",
+"answerText": "B and F. LLDP requires separate `lldp transmit` and `lldp receive` commands per interface (B). LLDP can share the OS/IOS version of a neighbor (F). LLDP is an industry standard (not Cisco-only), its timer is 30s (not 60s), it cannot learn OSPF or VTP settings."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "CDP neighbor table — local interface",
+"q": "Which interface on R2 is SW2 connected to? Examine R2's CDP neighbor table.",
+"options": [
+{
+"k": "a",
+"t": "G0/0"
+},
+{
+"k": "b",
+"t": "G0/1"
+},
+{
+"k": "c",
+"t": "G0/2"
+},
+{
+"k": "d",
+"t": "G0/3"
+}
+],
+"answer": [
+"b"
+],
+"why": "B — G0/1. The local interface column shows G0/1 next to SW2, meaning R2's G0/1 connects to SW2."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "ExSim — show cdp neighbors output (select four)",
+"q": "You issue `show cdp neighbors` on your router. Which information will be displayed?",
+"options": [
+{
+"k": "a",
+"t": "The IP address of the neighboring device"
+},
+{
+"k": "b",
+"t": "The interface on the neighboring device connected to RouterA"
+},
+{
+"k": "c",
+"t": "The device ID of the neighboring device"
+},
+{
+"k": "d",
+"t": "The software version running on the neighboring device"
+},
+{
+"k": "e",
+"t": "The interface on RouterA connected to the neighboring device"
+},
+{
+"k": "f",
+"t": "The capabilities and product number of the neighboring device"
+}
+],
+"answer": [
+"b",
+"c",
+"e",
+"f"
+],
+"why": "B, C, E, F. `show cdp neighbors` shows: interface on neighbor (Port ID), device ID (hostname), local interface, capabilities and platform. It does not show IP address or software version — those require `show cdp neighbors detail`."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "Short answer — MAC addresses",
+"q": "What multicast MAC address does CDP use? What about LLDP?",
+"answerText": "CDP: `0100.0CCC.CCCC` | LLDP: `0180.C200.000E`"
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "Short answer — default timers",
+"q": "Fill in: CDP timer=___ / holdtime=___ ; LLDP timer=___ / holdtime=___ / reinit=___",
+"answerText": "CDP timer=60s / holdtime=180s | LLDP timer=30s / holdtime=120s / reinit=2s"
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "Short answer — LLDP vs CDP interface config",
+"q": "What is the key difference between enabling CDP vs LLDP on an interface?",
+"answerText": "CDP uses one command — `cdp enable` — which enables both TX and RX. LLDP requires two separate commands: `lldp transmit` (TX) and `lldp receive` (RX)."
+},
+{
+"day": 36,
+"lesson": "CDP & LLDP",
+"note": "study/ccna/day-36-cdp-lldp/cdp-lldp",
+"title": "Short answer — VTP sharing",
+"q": "Which protocol can share VTP information with neighbors, and why can't the other?",
+"answerText": "CDP can share VTP info. LLDP cannot because VTP is a Cisco-proprietary protocol — industry-standard LLDP has no awareness of it."
+},
+{
+"day": 37,
+"lesson": "Day 37 — NTP",
+"note": "study/ccna/day-37-ntp/network-time-protocol",
+"title": "",
+"q": "Which of the following commands will cause the router to adjust its software clock to match the hardware clock?",
+"options": [
+{
+"k": "a",
+"t": "`R1# calendar update-clock`"
+},
+{
+"k": "b",
+"t": "`R1# calendar read-clock`"
+},
+{
+"k": "c",
+"t": "`R1# clock read-calendar`"
+},
+{
+"k": "d",
+"t": "`R1# clock update-calendar`"
+}
+],
+"answer": [
+"c"
+],
+"why": "D does the opposite: updates the hardware calendar to match the software clock. A and B are not valid commands."
+},
+{
+"day": 37,
+"lesson": "Day 37 — NTP",
+"note": "study/ccna/day-37-ntp/network-time-protocol",
+"title": "",
+"q": "Which of the following commands can be used to configure the time zone of the device?",
+"options": [
+{
+"k": "a",
+"t": "`R1# clock set hh:mm:ss day month year time-zone`"
+},
+{
+"k": "b",
+"t": "`R1# clock timezone name offset`"
+},
+{
+"k": "c",
+"t": "`R1(config)# clock set hh:mm:ss day month year time-zone`"
+},
+{
+"k": "d",
+"t": "`R1(config)# clock timezone name offset`"
+}
+],
+"answer": [
+"d"
+],
+"why": "D — `clock timezone` is configured from global config mode and becomes part of the running-config. `clock set` does not configure the time zone."
+},
+{
+"day": 37,
+"lesson": "Day 37 — NTP",
+"note": "study/ccna/day-37-ntp/network-time-protocol",
+"title": "",
+"q": "Examine the output below. Which of the following commands was configured on R1? R1#show ntp associations address ref clock st when poll reach delay offset disp *~127.127.1.1 .LOCL. 8 2 16 377 0.000 0.000 0.292 * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured",
+"code": "R1#show ntp associations\naddress       ref clock    st   when  poll  reach  delay  offset  disp\n*~127.127.1.1  .LOCL.       8    2    16    377   0.000   0.000   0.292\n* sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured",
+"options": [
+{
+"k": "a",
+"t": "`R1(config)# ntp master 9`"
+},
+{
+"k": "b",
+"t": "`R1(config)# ntp server 127.127.1.1`"
+},
+{
+"k": "c",
+"t": "`R1(config)# ntp master`"
+},
+{
+"k": "d",
+"t": "`R1(config)# ntp master 8`"
+}
+],
+"answer": [
+"a"
+],
+"why": "A — `ntp master 9`. Because the reference is `127.127.1.1` (loopback address), `ntp master` was used. The stratum shown is 8, which means the device's stratum is 8 — that only happens when `ntp master 9` is used (device is 1 above the configured stratum). Default `ntp master` (no arg) or `ntp master 8` would show stratum 7 in the associations table, not 8. `ntp server 127.127.1.1` is rejected by IOS."
+},
+{
+"day": 37,
+"lesson": "Day 37 — NTP",
+"note": "study/ccna/day-37-ntp/network-time-protocol",
+"title": "",
+"q": "Which of the following commands configures the router to operate in NTP client mode?",
+"options": [
+{
+"k": "a",
+"t": "`R1(config)# ntp peer 10.0.12.2`"
+},
+{
+"k": "b",
+"t": "`R1(config)# ntp master`"
+},
+{
+"k": "c",
+"t": "`R1(config)# ntp server 216.239.35.0`"
+},
+{
+"k": "d",
+"t": "`R1(config)# ntp client 216.239.35.4`"
+}
+],
+"answer": [
+"c"
+],
+"why": "C — `ntp server 216.239.35.0` configures client mode (static client mode). A = symmetric active (peer), B = server mode, D = not a valid command."
+},
+{
+"day": 37,
+"lesson": "Day 37 — NTP",
+"note": "study/ccna/day-37-ntp/network-time-protocol",
+"title": "",
+"q": "Which of the following commands must be configured on an NTP client to enable NTP authentication? (Select all that apply)",
+"options": [
+{
+"k": "a",
+"t": "`R1(config)# ntp authentication`"
+},
+{
+"k": "b",
+"t": "`R1(config)# ntp master`"
+},
+{
+"k": "c",
+"t": "`R1(config)# ntp authenticate`"
+},
+{
+"k": "d",
+"t": "`R1(config)# ntp authentication-key key-number md5 key`"
+},
+{
+"k": "e",
+"t": "`R1(config)# ntp key key-number trust`"
+},
+{
+"k": "f",
+"t": "`R1(config)# ntp trusted-key key-number`"
+},
+{
+"k": "g",
+"t": "`R1(config)# ntp server ip-address key key-number`"
+}
+],
+"answer": [
+"c",
+"d",
+"f",
+"g"
+],
+"why": "C: `ntp authenticate` — enables authentication D: `ntp authentication-key` — creates the key F: `ntp trusted-key` — marks the key as trusted (required separate step) G: `ntp server ip key num` — client only; ties the server to the key"
+},
+{
+"day": 39,
+"lesson": "DHCP",
+"note": "study/ccna/day-39-dhcp/dhcp",
+"title": "",
+"q": "What is the correct order of messages when a DHCP client gets an IP address from a server?",
+"options": [
+{
+"k": "a",
+"t": "Request – Discover – Offer – Ack"
+},
+{
+"k": "b",
+"t": "Discover – Offer – Request – Ack"
+},
+{
+"k": "c",
+"t": "Discover – Ack – Request – Offer"
+},
+{
+"k": "d",
+"t": "Offer – Request – Discover – Ack"
+}
+],
+"answer": [
+"b"
+],
+"why": "B — Discover – Offer – Request – Ack. Remember: DORA. See DORA."
+},
+{
+"day": 39,
+"lesson": "DHCP",
+"note": "study/ccna/day-39-dhcp/dhcp",
+"title": "",
+"q": "Which of the following Windows command prompt commands will cause a PC to broadcast a DHCP Discover message?",
+"options": [
+{
+"k": "a",
+"t": "`ipconfig /dhcp`"
+},
+{
+"k": "b",
+"t": "`ipconfig /dhcpdiscover`"
+},
+{
+"k": "c",
+"t": "`ipconfig /release`"
+},
+{
+"k": "d",
+"t": "`ipconfig /renew`"
+}
+],
+"answer": [
+"d"
+],
+"why": "D — `ipconfig /renew` triggers the full DORA process, starting with a Discover. `ipconfig /release` sends a Release (not Discover). Options A and B are not real commands."
+},
+{
+"day": 39,
+"lesson": "DHCP",
+"note": "study/ccna/day-39-dhcp/dhcp",
+"title": "",
+"q": "Examine the following DHCP Offer message that SRV1 sent to R2. What destination IP address did SRV1 send it to?",
+"options": [
+{
+"k": "a",
+"t": "0.0.0.0"
+},
+{
+"k": "b",
+"t": "192.168.10.1"
+},
+{
+"k": "c",
+"t": "192.168.10.10"
+},
+{
+"k": "d",
+"t": "255.255.255.255"
+}
+],
+"answer": [
+"d"
+],
+"why": "D — 255.255.255.255. The Bootp flags field in the captured Offer shows the broadcast flag is set — the client told the server to reply via broadcast, so the destination IP is the broadcast address. See DHCP Offer."
+},
+{
+"day": 39,
+"lesson": "DHCP",
+"note": "study/ccna/day-39-dhcp/dhcp",
+"title": "",
+"q": "Which of the following DHCP messages can be sent using unicast? (select all that apply)",
+"options": [
+{
+"k": "a",
+"t": "DHCP Ack"
+},
+{
+"k": "b",
+"t": "DHCP Discover"
+},
+{
+"k": "c",
+"t": "DHCP Release"
+},
+{
+"k": "d",
+"t": "DHCP Request"
+},
+{
+"k": "e",
+"t": "DHCP Offer"
+}
+],
+"answer": [
+"a",
+"c",
+"e"
+],
+"why": "A, C, E — Ack (S→C, broadcast or unicast), Release (C→S, always unicast), Offer (S→C, broadcast or unicast). Discover and Request are always broadcast."
+},
+{
+"day": 39,
+"lesson": "DHCP",
+"note": "study/ccna/day-39-dhcp/dhcp",
+"title": "",
+"q": "In which of the following situations would you configure a router as a DHCP relay agent?",
+"options": [
+{
+"k": "a",
+"t": "When the router is not a DHCP server, there are DHCP clients in the router's connected LAN, and there is no other DHCP server in the connected LAN."
+},
+{
+"k": "b",
+"t": "When the router is a DHCP server, there are DHCP clients in the router's connected LAN, and there is no other DHCP server in the connected LAN."
+},
+{
+"k": "c",
+"t": "When the router is not a DHCP server, there are no DHCP clients in the router's connected LAN, and there is no other DHCP server in the connected LAN."
+},
+{
+"k": "d",
+"t": "When the router is a DHCP server, there are DHCP clients in the router's connected LAN, and there is another DHCP server in the connected LAN."
+}
+],
+"answer": [
+"a"
+],
+"why": "A — A relay agent is needed when: the router is NOT acting as a DHCP server itself, there ARE clients in the connected LAN that need DHCP, and there is NO local DHCP server in that subnet (the server is remote). See DHCP Relay."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "Which organization publishes 802.3 (Ethernet) and 802.11 (Wi‑Fi)? Which publishes Internet protocols as RFCs?",
+"answerText": "IEEE — 802.3 / 802.11. IETF — RFCs (TCP, IP, HTTP, etc.)."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "In the five-layer TCP/IP view, name the layer where MAC addresses and switches are primary, and the layer where IP addresses and routers are primary.",
+"answerText": "Layer 2 (data link) — MAC, switches. Layer 3 (Internet) — IP, routers."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "What PDU names are used at the transport, network, and data link layers (TCP/UDP, IP, Ethernet)?",
+"answerText": "L4: segment (TCP) or datagram (UDP). L3: packet. L2: frame."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "In one sentence, what is encapsulation as data moves down the stack?",
+"answerText": "Each lower layer wraps the payload from above with its own header (L2 also adds a trailer such as FCS)."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "Why might you use a five-layer TCP/IP split instead of a four-layer “link” layer?",
+"answerText": "The five-layer model separates physical vs data link so you can troubleshoot cable separately from MAC/framing."
+},
+{
+"day": 4,
+"lesson": "Day 3 — TCP/IP model",
+"note": "study/ccna/day-4-tcp-ip/tcp_ip_model",
+"title": "",
+"q": "For troubleshooting, list the order of checks from Layer 1 through Layer 4 suggested in the lesson (high level).",
+"answerText": "L1 link up → L2 correct VLAN/subnet/local switching → L3 routing and ping → L4 port reachability."
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following SNMP messages are used by the NMS to 'read' information from the managed devices? (select all that apply)",
+"answerText": "d) Get and g) GetNext — these read information from the agent. (GetBulk is also a read message, but the listed option is \"SetBulk\", which does not exist.)"
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following SNMP messages are sent to UDP port 162? (select all that apply)",
+"answerText": "a) Inform and b) Trap — notification messages are sent to the NMS on UDP port 162. (Read/Write messages from the NMS to the agent use UDP 161.)"
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following SNMP message types was introduced in SNMPv2 and allows mass-retrieval of information from managed devices?",
+"answerText": "d) GetBulk — introduced in SNMPv2 for mass-retrieval; a more efficient GetNext. (\"SetBulk\" is not a real message.)"
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following pieces of software runs on an SNMP NMS?",
+"answerText": "c) Manager — the NMS runs the SNMP Manager (and SNMP Application). The Agent runs on the managed device; OID and Trap are not software."
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following SNMP messages is sent without expecting a Response?",
+"answerText": "d) Trap — sent by the agent without expecting a Response, making it unreliable. (Inform *does* expect a Response.)"
+},
+{
+"day": 40,
+"lesson": "SNMP",
+"note": "study/ccna/day-40-snmp/simple-network-management-prot",
+"title": "",
+"q": "Which of the following SNMP actions are used by an NMS to extract information from an SNMP agent? (Select 2 choices.)",
+"answerText": "c) GetNext and e) Get — the Read-class messages an NMS uses to extract information from an agent. (Set is a Write; Trap/Inform are notifications from the agent.)"
+},
+{
+"day": 41,
+"lesson": "Syslog",
+"note": "study/ccna/day-41-syslog/syslog",
+"title": "",
+"q": "What is the severity level of the following Syslog message? `*Feb 11 09:41:00.554: %SYS-5-CONFIG_I: Configured from console by jeremy on console`",
+"answerText": "c) Notification — the `5` between facility and mnemonic is severity level 5, called *Notice* in the RFC but *Notification* in Cisco IOS."
+},
+{
+"day": 41,
+"lesson": "Syslog",
+"note": "study/ccna/day-41-syslog/syslog",
+"title": "",
+"q": "What is the severity level of the following Syslog message? `*Feb 11 03:02:55.304: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up`",
+"answerText": "b) Error — the `3` is severity level 3, named Error."
+},
+{
+"day": 41,
+"lesson": "Syslog",
+"note": "study/ccna/day-41-syslog/syslog",
+"title": "",
+"q": "Which of the following locations are Syslog messages sent to by default, without any specific Syslog configuration? (select two)",
+"answerText": "b) Console line and c) Buffer — both log all levels (0–7) by default. The device won't send to an external server until configured, and VTY logging (Telnet/SSH) is disabled by default."
+},
+{
+"day": 41,
+"lesson": "Syslog",
+"note": "study/ccna/day-41-syslog/syslog",
+"title": "",
+"q": "You issue the `logging buffered 6` command on R1. Syslog messages of which severity levels will be saved to the logging buffer?",
+"answerText": "c) Severity 0 to 6 — specifying a level enables that level and all more severe (numerically lower) levels."
+},
+{
+"day": 41,
+"lesson": "Syslog",
+"note": "study/ccna/day-41-syslog/syslog",
+"title": "",
+"q": "Which of the following Syslog message fields might not be displayed, depending on the device's configuration? (select two) `seq : time stamp : %facility-severity-MNEMONIC : description`",
+"answerText": "a) seq and d) time stamp — both are optional, controlled by `service sequence-numbers` and `service timestamps`. Facility and severity are always present."
+},
+{
+"day": 42,
+"lesson": "SSH",
+"note": "study/ccna/day-42-ssh/ssh",
+"title": "",
+"q": "You issue the `crypto key generate rsa` command on a Cisco router, but the command is rejected. Which of the following might be the cause? (select two)",
+"options": [
+{
+"k": "a",
+"t": "A host name hasn't been configured"
+},
+{
+"k": "b",
+"t": "The `ip ssh version 2` command hasn't been configured"
+},
+{
+"k": "c",
+"t": "The `transport input ssh` command hasn't been configured"
+},
+{
+"k": "d",
+"t": "Only switches can generate RSA keys"
+},
+{
+"k": "e",
+"t": "A DNS domain name hasn't been configured"
+},
+{
+"k": "f",
+"t": "SSH version 1.99 is enabled"
+}
+],
+"answer": [
+"a",
+"e"
+],
+"why": "a) host name and e) DNS domain name — the RSA keys are named from the device's FQDN (host name + domain name), and the default name \"Router\" can't be used. Both must be configured first."
+},
+{
+"day": 42,
+"lesson": "SSH",
+"note": "study/ccna/day-42-ssh/ssh",
+"title": "",
+"q": "Which of the following commands would allow both Telnet and SSH to be used to connect to the VTY lines of a device? (select two, each a complete solution)",
+"answerText": "c) `transport input telnet ssh` and d) `transport input all` — both permit Telnet and SSH (`all` also allows other protocols). `transport input default` isn't a real command; `none` allows nothing."
+},
+{
+"day": 42,
+"lesson": "SSH",
+"note": "study/ccna/day-42-ssh/ssh",
+"title": "",
+"q": "You want to allow only 192.168.1.1 to connect to R1 via SSH. Which configuration fulfills that requirement?",
+"answerText": "B — SSH uses TCP port 22, you must configure the VTY lines (`line vty 0 15`), and apply the ACL with `access-class … in`. Only B satisfies all three (permit tcp … eq 22, line vty, access-class)."
+},
+{
+"day": 42,
+"lesson": "SSH",
+"note": "study/ccna/day-42-ssh/ssh",
+"title": "",
+"q": "Which of the following statements about SSH are true? (select two)",
+"options": [
+{
+"k": "a",
+"t": "RSA keys are optional but recommended"
+},
+{
+"k": "b",
+"t": "K9 IOS images support SSH"
+},
+{
+"k": "c",
+"t": "SSH version 1.99 was released between version 1 and version 2"
+},
+{
+"k": "d",
+"t": "SSH sends data in plain text"
+},
+{
+"k": "e",
+"t": "NPE IOS images support SSH"
+},
+{
+"k": "f",
+"t": "A key length of at least 768 bits is required for SSHv2"
+}
+],
+"answer": [
+"b",
+"f"
+],
+"why": "b) K9 IOS images support SSH and f) a key length ≥ 768 bits is required for SSHv2. RSA keys are *required* (not optional) → A wrong; 1.99 isn't a real version → C wrong; SSH encrypts data → D wrong; NPE images don't support SSH → E wrong."
+},
+{
+"day": 42,
+"lesson": "SSH",
+"note": "study/ccna/day-42-ssh/ssh",
+"title": "",
+"q": "A network admin using PC1 is remotely configuring SW1 by connecting to the CLI of SW1 via SSH. What is the role of SW1?",
+"options": [
+{
+"k": "a",
+"t": "The name for the keys will be: …"
+},
+{
+"k": "b",
+"t": "Please define a domain-name first"
+},
+{
+"k": "c",
+"t": "Please create RSA keys to enable SSH"
+},
+{
+"k": "d",
+"t": "Please define a hostname other than Router"
+},
+{
+"k": "e",
+"t": "Please enable SSH version 2"
+}
+],
+"answer": [
+"b"
+],
+"why": "b) SSH server — SSH/Telnet use a client-server model; the device being connected to (SW1) is the server, the connecting device (PC1) is the client."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "What does the preamble contain, and what is it for?",
+"answerText": "Alternating 1s and 0s — helps receivers synchronize clocks."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "How long is a MAC address in bits? What is the OUI?",
+"answerText": "48 bits (6 bytes). OUI = first 3 bytes (vendor identifier)."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "Which field does a switch learn from to build its MAC address table?",
+"answerText": "Source MAC address of incoming frames."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "When does a switch flood a frame? When does it forward to one port only?",
+"answerText": "Flood on unknown unicast (destination MAC not in table). Forward unicast when the destination MAC is known on a specific port."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "For the Type/Length field: which decimal threshold separates “length” vs “type,” and what hex type value indicates IPv4?",
+"answerText": "If value ≤ 1500 it can be length; ≥ 1536 indicates type. IPv4 type 0x0800 (2048 decimal)."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "What does FCS use to detect errors (full name of the check)?",
+"answerText": "Cyclic Redundancy Check (CRC)."
+},
+{
+"day": 5,
+"lesson": "Day 5 — Ethernet LAN switching",
+"note": "study/ccna/day-5-eth-lan-switch/eth_lan_switching",
+"title": "",
+"q": "How long do dynamic MAC entries typically age out after (minutes)?",
+"answerText": "5 minutes of inactivity (per lesson/review)."
+},
+{
+"day": 6,
+"lesson": "Day 6 — Ethernet LAN switching (part 2)",
+"note": "study/ccna/day-6-eth-lan-switch-2/eth_lan_switching_2",
+"title": "",
+"q": "Minimum Ethernet frame size is 64 bytes total on the wire. Given the L2 header+trailer structure in the notes, what is the minimum payload in bytes?",
+"answerText": "46 bytes minimum payload (64 minimum frame minus header/trailer components in the lesson’s math)."
+},
+{
+"day": 6,
+"lesson": "Day 6 — Ethernet LAN switching (part 2)",
+"note": "study/ccna/day-6-eth-lan-switch-2/eth_lan_switching_2",
+"title": "",
+"q": "What protocol maps IP → MAC? Name the broadcast message type and the unicast reply type.",
+"answerText": "ARP. ARP Request (broadcast). ARP Reply (unicast)."
+},
+{
+"day": 6,
+"lesson": "Day 6 — Ethernet LAN switching (part 2)",
+"note": "study/ccna/day-6-eth-lan-switch-2/eth_lan_switching_2",
+"title": "",
+"q": "Why does ping (ICMP) often happen after ARP when pinging a new host on the LAN?",
+"answerText": "The host must resolve the next-hop MAC (L2) before encapsulating ICMP in a frame."
+},
+{
+"day": 6,
+"lesson": "Day 6 — Ethernet LAN switching (part 2)",
+"note": "study/ccna/day-6-eth-lan-switch-2/eth_lan_switching_2",
+"title": "",
+"q": "What Cisco command shows the MAC address table? How do you clear dynamic entries (all)?",
+"answerText": "`show mac address-table`. `clear mac address-table dynamic` (optionally scoped by MAC or interface)."
+},
+{
+"day": 6,
+"lesson": "Day 6 — Ethernet LAN switching (part 2)",
+"note": "study/ccna/day-6-eth-lan-switch-2/eth_lan_switching_2",
+"title": "",
+"q": "How long does a dynamic MAC entry typically age (minutes)?",
+"answerText": "5 minutes."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "How many bits is an IPv4 address? How is it usually written?",
+"answerText": "32 bits; dotted decimal (four octets)."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "What does the prefix length `/n` divide the address into?",
+"answerText": "Network portion and host portion."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "Which class (A–E) is used for multicast? Which is experimental/reserved?",
+"answerText": "Class D — multicast. Class E — reserved/experimental."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "Why does “class A” end at 126 in the first octet range, not 127?",
+"answerText": "127.0.0.0/8 is loopback space, so normal class A stops at 126 for the “first octet” discussion."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "What is special about `127.0.0.0/8`?",
+"answerText": "Loopback — test local stack (`localhost`)."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "Define network address and broadcast address in terms of host bits.",
+"answerText": "Network — host bits all 0s (not assignable to a host). Broadcast — host bits all 1s (not assignable to a host)."
+},
+{
+"day": 7,
+"lesson": "Day 7 — IPv4 addressing",
+"note": "study/ccna/day-7-ipv4-addressing/ipv4_addressing",
+"title": "",
+"q": "Convert hex `CDE` to decimal (example style from the lesson).",
+"answerText": "C×256 + D×16 + E×1 = 12×256 + 13×16 + 14 = 3294 (using A=10 … F=15)."
+},
+{
+"day": 8,
+"lesson": "Day 8 — IPv4 addressing (part 2)",
+"note": "study/ccna/day-8-ipv4-addressing-2/ipv4_addressing_2",
+"title": "",
+"q": "Formula for max hosts on a subnet: `2^n - 2`. What does the `-2` subtract?",
+"answerText": "Network address and broadcast address (host all-zeros and all-ones)."
+},
+{
+"day": 8,
+"lesson": "Day 8 — IPv4 addressing (part 2)",
+"note": "study/ccna/day-8-ipv4-addressing-2/ipv4_addressing_2",
+"title": "",
+"q": "For `192.168.1.0/24`, what are the network, broadcast, first usable, and last usable addresses?",
+"answerText": "Network `192.168.1.0`, broadcast `192.168.1.255`, first usable `192.168.1.1`, last usable `192.168.1.254`."
+},
+{
+"day": 8,
+"lesson": "Day 8 — IPv4 addressing (part 2)",
+"note": "study/ccna/day-8-ipv4-addressing-2/ipv4_addressing_2",
+"title": "",
+"q": "Give dotted masks for `/8`, `/16`, and `/24`.",
+"answerText": "`255.0.0.0`, `255.255.0.0`, `255.255.255.0`."
+},
+{
+"day": 8,
+"lesson": "Day 8 — IPv4 addressing (part 2)",
+"note": "study/ccna/day-8-ipv4-addressing-2/ipv4_addressing_2",
+"title": "",
+"q": "On a Cisco router, which interface subcommand assigns an IPv4 address? Which command enables the interface (not shutdown)?",
+"answerText": "`ip address <ip> <mask>` (in interface config). `no shutdown`."
+},
+{
+"day": 8,
+"lesson": "Day 8 — IPv4 addressing (part 2)",
+"note": "study/ccna/day-8-ipv4-addressing-2/ipv4_addressing_2",
+"title": "",
+"q": "Default administrative state: are router interfaces shutdown by default? What about switch ports in these notes?",
+"answerText": "Router interfaces: shutdown by default. Switch ports: not administratively shutdown by default (up/down depends on link)."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "How do switch default interface states differ from router interfaces regarding `shutdown`?",
+"answerText": "Switches do not default to `shutdown` on normal ports the way router interfaces often do; admin down is explicit."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "In `show interfaces status`, what does Status `connected` vs `notconnect` imply?",
+"answerText": "`connected` — link present. `notconnect` — enabled but no link / nothing plugged in (typical reading)."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "Full duplex vs half duplex — which allows simultaneous send/receive?",
+"answerText": "Full duplex — simultaneous send and receive."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "Why do hubs create a shared collision domain, while switches largely isolate collisions per port?",
+"answerText": "Hubs repeat to all ports (Layer 1); switches forward intelligently (Layer 2), so each port is its own collision domain in modern switched networks."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "Name the CSMA/CD steps at a high level (listen, collision, jam, backoff).",
+"answerText": "Listen before send; on collision, send jam; stations wait random backoff; retry."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "How do you shut down a range of interfaces in one stanza (syntax pattern)?",
+"answerText": "`interface range <range>` then `shutdown` (e.g. `interface range f0/5 - 12`)."
+},
+{
+"day": 9,
+"lesson": "Day 9 — Switch interfaces",
+"note": "study/ccna/day-9-switch-interfaces/switch-interfaces",
+"title": "",
+"q": "What kind of errors might suggest duplex mismatch or physical problems (examples from the lesson: runts, giants, CRC)?",
+"answerText": "CRC, runts, giants, frame errors — investigate cable, duplex, or bad NIC."
+}
+]

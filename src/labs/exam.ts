@@ -319,7 +319,7 @@ export const EXAM_LABS: ScenarioDef[] = [
         defId: 'intervlan-roas', topic: '2.1', title: 'Inter-VLAN routing: router-on-a-stick', seed,
         description: [
           `PC1 is in VLAN ${va} (${na}/24), PC2 in VLAN ${vb} (${nb}/24). Their gateways are the ${gwFirst ? 'first' : 'last'} usable addresses.`,
-          `One cable runs R1 ${disp(rIf)} ↔ SW1 ${disp(swUp)}. ${switchDone ? 'SW1 is already trunking.' : 'SW1 still needs its trunk.'}${nativeA ? ` VLAN ${va} is the trunk\'s native (untagged) VLAN.` : ''}`,
+          `One cable runs R1 ${disp(rIf)} ↔ SW1 ${disp(swUp)}. ${switchDone ? 'SW1 is already trunking.' : 'SW1 still needs its trunk.'}${nativeA ? ` VLAN ${va} is the trunk's native (untagged) VLAN.` : ''}`,
           'Route between the VLANs with subinterfaces on R1 (router-on-a-stick).',
         ],
         devices: [R1, SW1, PC1, PC2],

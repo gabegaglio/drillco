@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Cisco CLI Drill
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A browser-based Cisco IOS command-line trainer for the **CCNA 200-301 (v1.1)** exam — structured,
+randomized labs instead of rebuilding Packet Tracer topologies by hand.
 
-Currently, two official plugins are available:
+- **Labs** for every configure-and-verify exam topic, plus troubleshooting labs with randomly injected
+  faults. Each run randomizes ports, addressing, hostnames and the task variant; grading checks what the
+  network actually does (adjacencies, pings, bundles, root election), not your exact keystrokes.
+- **Practice mode** (live checkmarks, three-step hints) and **Exam mode** (timed, no hints, graded at the end).
+- **An IOS-faithful CLI**: word-by-word abbreviation with real ambiguity, `?` help (★ marks exam commands),
+  Tab completion, `do`, `| include/section/begin`, `no` forms, password prompts, reload/startup-config,
+  console log messages, and `show` output in real IOS formats.
+- **Sandbox** with drag-to-move devices, drag-to-cable, auto-arrange and a resizable canvas.
+- **Command reference** of everything simulated, filterable to exam commands.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+npm install
+npm run dev     # dev server
+npm test        # engine + every-lab walkthrough tests
+npm run build
+```

@@ -1,231 +1,474 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DeviceState, PingEvent, ScenarioDef, ScenarioInstance, Session } from './engine/types';
 import { makeSession } from './engine/device';
-import { SCENARIO_DEFS, generateScenario } from './scenarios';
+import { SCENARIO_DEFS, generateScenario, objectiveDevice } from './scenarios';
+import { DOMAIN_NAMES, DOMAIN_WEIGHT, type Domain } from './domains';
 import Terminal from './components/Terminal';
 import Sandbox from './components/Sandbox';
 import Topology from './components/Topology';
+import SplitPane from './components/SplitPane';
+import Reference from './components/Reference';
+import { noteUrl } from './components/links';
 
-const PROGRESS_KEY = 'ccd:progress';
-const LAST_KEY = 'ccd:lastScenario';
+type View = 'labs' | 'sandbox' | 'reference';
+type Mode = 'practice' | 'exam';
+interface Prog {
+  done?: boolean;
+  best?: { right: number; total: number; ms: number };
+  attempts?: number;
+}
 
-const DOMAIN_NAMES: Record<string, string> = {
-  '1': 'Network Fundamentals',
-  '2': 'Network Access',
-  '3': 'IP Connectivity',
-  '4': 'IP Services',
-  '5': 'Security Fundamentals',
+const PROGRESS_KEY = 'ccd:progress2';
+const store = {
+  get<T>(k: string, d: T): T {
+    try {
+      const v = localStorage.getItem(k);
+      return v === null ? d : (JSON.parse(v) as T);
+    } catch {
+      return d;
+    }
+  },
+  set(k: string, v: unknown) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+      /* storage unavailable */
+    }
+  },
 };
 
-/** numeric sort key for exam-topic strings: '2.5' < '3.3'; 'x' minors ('3.x') sort last in domain */
+/** numeric sort key for exam-topic strings: '2.5' < '3.3'; 'x' minors sort last in domain */
 function topicKey(t: string): number {
   const [major, rest] = t.split('.');
   const minor = rest ? parseFloat(rest) : 0;
   return Number(major) * 100 + (Number.isNaN(minor) ? 99 : minor);
 }
+const byTopic = (a: ScenarioDef, b: ScenarioDef) => topicKey(a.topic) - topicKey(b.topic) || Number(!!a.troubleshoot) - Number(!!b.troubleshoot);
+const EXAM_DEFS = SCENARIO_DEFS.filter((d) => d.tier === 'exam').sort(byTopic);
+const DESCRIBE_DEFS = SCENARIO_DEFS.filter((d) => d.tier === 'describe').sort(byTopic);
+const BEYOND_DEFS = SCENARIO_DEFS.filter((d) => d.tier === 'beyond').sort(byTopic);
+const EXAM_DOMAINS = [...new Set(EXAM_DEFS.map((d) => d.topic[0]))].sort();
 
-const byTopic = (a: ScenarioDef, b: ScenarioDef) => topicKey(a.topic) - topicKey(b.topic);
-const EXAM_DEFS = SCENARIO_DEFS.filter((d) => d.exam).sort(byTopic);
-const EXTRA_DEFS = SCENARIO_DEFS.filter((d) => !d.exam).sort(byTopic);
-const EXAM_DOMAINS = [...new Set(EXAM_DEFS.map((d) => d.topic[0]))];
-
-function loadProgress(): Record<string, boolean> {
-  try {
-    return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
+function parseHash(): { view: View; id?: string; seed?: number } {
+  const [, view, id, seed] = window.location.hash.split('/');
+  if (view === 'sandbox' || view === 'reference') return { view };
+  return { view: 'labs', id: id || undefined, seed: seed ? +seed : undefined };
 }
 
-export default function App() {
-  const [defId, setDefId] = useState<string>(
-    () => localStorage.getItem(LAST_KEY) ?? SCENARIO_DEFS[0].id,
-  );
-  const [instance, setInstance] = useState<ScenarioInstance>(() => generateScenario(defId));
-  const sessionsRef = useRef<Record<string, Session>>({});
-  const [activeDev, setActiveDev] = useState('');
-  const [, setTick] = useState(0);
-  const [progress, setProgress] = useState<Record<string, boolean>>(loadProgress);
-  const [openHints, setOpenHints] = useState<Set<number>>(new Set());
-  const [view, setView] = useState<'labs' | 'sandbox'>('labs');
-  const [extraOpen, setExtraOpen] = useState<boolean>(() =>
-    EXTRA_DEFS.some((d) => d.id === defId),
-  );
+/** "ip address 10.1.1.1 255.255.255.0" → "ip address A.B.C.D A.B.C.D" */
+function skeleton(cmd: string): string {
+  return cmd
+    .split(' ')
+    .map((t) =>
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(t)
+        ? 'A.B.C.D'
+        : /^[0-9a-f]*:[0-9a-f:]*(\/\d+)?$/i.test(t) && t.includes(':')
+          ? 'X:X::X' + (t.includes('/') ? '/LEN' : '')
+          : /^\d+$/.test(t)
+            ? 'N'
+            : t,
+    )
+    .join(' ');
+}
 
+const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
+
+export default function App() {
+  const initial = parseHash();
+  const [view, setView] = useState<View>(initial.view);
+  const [mode, setMode] = useState<Mode>(() => store.get('ccd:mode', 'practice'));
+  const [theme, setTheme] = useState<string>(() => store.get('ccd:theme', 'system'));
+  const [defId, setDefId] = useState<string>(() => initial.id ?? store.get('ccd:lastScenario', EXAM_DEFS[0].id));
+  const [instance, setInstance] = useState<ScenarioInstance>(() => generateScenario(defId, initial.seed));
+  const [progress, setProgress] = useState<Record<string, Prog>>(() => store.get(PROGRESS_KEY, {}));
+  const [drawer, setDrawer] = useState(false);
+  const [openTiers, setOpenTiers] = useState<Record<string, boolean>>(() => ({
+    describe: DESCRIBE_DEFS.some((d) => d.id === defId),
+    beyond: BEYOND_DEFS.some((d) => d.id === defId),
+  }));
+
+  useEffect(() => store.set('ccd:mode', mode), [mode]);
+  useEffect(() => {
+    store.set('ccd:theme', theme);
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+  useEffect(() => {
+    const target = view === 'labs' ? `#/labs/${instance.defId}/${instance.seed}` : `#/${view}`;
+    if (window.location.hash !== target) history.replaceState(null, '', target);
+  }, [view, instance]);
+  useEffect(() => {
+    const onHash = () => {
+      const h = parseHash();
+      setView(h.view);
+      if (h.view === 'labs' && h.id && (h.id !== instance.defId || (h.seed && h.seed !== instance.seed))) {
+        setDefId(h.id);
+        setInstance(generateScenario(h.id, h.seed));
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
+
+  function pick(id: string, seed?: number) {
+    setView('labs');
+    setDefId(id);
+    store.set('ccd:lastScenario', id);
+    setInstance(generateScenario(id, seed));
+    setDrawer(false);
+  }
+
+  function saveProgress(id: string, p: Prog) {
+    setProgress((cur) => {
+      const next = { ...cur, [id]: { ...cur[id], ...p } };
+      store.set(PROGRESS_KEY, next);
+      return next;
+    });
+  }
+
+  /** Next lab, weighted by blueprint % and by what you haven't mastered. */
+  function drillMe() {
+    const weights = EXAM_DEFS.map((d) => {
+      const p = progress[d.id];
+      const mastered = p?.best && p.best.right === p.best.total;
+      return DOMAIN_WEIGHT[d.topic[0] as Domain] * (mastered ? 0.25 : p?.done ? 0.6 : 1.4) * (d.id === defId ? 0.1 : 1);
+    });
+    let x = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < EXAM_DEFS.length; k++) {
+      x -= weights[k];
+      if (x <= 0) return pick(EXAM_DEFS[k].id);
+    }
+    pick(EXAM_DEFS[0].id);
+  }
+
+  const examDone = EXAM_DEFS.filter((d) => progress[d.id]?.done).length;
+
+  const item = (d: ScenarioDef) => {
+    const p = progress[d.id];
+    return (
+      <button key={d.id} className={`scenario-item ${view === 'labs' && d.id === defId ? 'active' : ''}`} onClick={() => pick(d.id)}>
+        <span className="scenario-topic">{d.topic}</span>
+        <span className="scenario-title">
+          {d.troubleshoot && <span className="ts-badge" title="Troubleshooting lab">fix</span>}
+          {d.title}
+        </span>
+        {p?.best ? (
+          <span className={`scenario-score ${p.best.right === p.best.total ? 'full' : ''}`} title={`Best exam-mode score, ${fmt(p.best.ms)}`}>
+            {Math.round((100 * p.best.right) / p.best.total)}%
+          </span>
+        ) : p?.done ? (
+          <span className="scenario-done">✓</span>
+        ) : null}
+      </button>
+    );
+  };
+
+  return (
+    <div className="app">
+      <header className="header">
+        <button className="menu-btn" aria-label="Labs" onClick={() => setDrawer((o) => !o)}>
+          ☰
+        </button>
+        <h1>
+          Cisco CLI Drill <span className="h1-sub">CCNA 200-301</span>
+        </h1>
+        <nav className="nav">
+          {(
+            [
+              ['labs', 'Labs'],
+              ['sandbox', 'Sandbox'],
+              ['reference', 'Commands'],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="header-right">
+          {view === 'labs' && (
+            <>
+              <div className="seg" role="radiogroup" aria-label="Mode">
+                <button className={mode === 'practice' ? 'on' : ''} onClick={() => setMode('practice')} title="Live checkmarks and hints">
+                  Practice
+                </button>
+                <button className={mode === 'exam' ? 'on' : ''} onClick={() => setMode('exam')} title="Timed, no hints, graded at the end">
+                  Exam
+                </button>
+              </div>
+              <button onClick={drillMe} title="Pick my next lab (weighted by exam % and what I haven't mastered)">
+                Drill me
+              </button>
+            </>
+          )}
+          <span className="header-progress">
+            {examDone}/{EXAM_DEFS.length} exam labs
+          </span>
+          <button
+            className="theme-btn"
+            title="Theme: follows your system, or force dark / light"
+            onClick={() => setTheme((t) => (t === 'system' ? 'dark' : t === 'dark' ? 'light' : 'system'))}
+          >
+            {theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'Auto'} theme
+          </button>
+        </div>
+      </header>
+
+      <div className="layout">
+        {view === 'labs' && (
+          <aside className={`sidebar ${drawer ? 'open' : ''}`}>
+            {EXAM_DOMAINS.map((dom) => (
+              <div key={dom}>
+                <div className="side-head">
+                  {dom} · {DOMAIN_NAMES[dom as Domain]}
+                  <span className="side-weight">{DOMAIN_WEIGHT[dom as Domain]}%</span>
+                </div>
+                {EXAM_DEFS.filter((d) => d.topic[0] === dom).map(item)}
+              </div>
+            ))}
+            {(
+              [
+                ['describe', 'Describe-level (bonus)', 'on the exam as concepts', DESCRIBE_DEFS],
+                ['beyond', 'Beyond CCNA v1.1', 'not on the exam', BEYOND_DEFS],
+              ] as const
+            ).map(([k, label, sub, defs]) => (
+              <div key={k}>
+                <button className="side-head side-toggle" onClick={() => setOpenTiers((o) => ({ ...o, [k]: !o[k] }))}>
+                  {openTiers[k] ? '▾' : '▸'} {label}
+                  <span className="side-sub">{sub}</span>
+                </button>
+                {openTiers[k] && defs.map(item)}
+              </div>
+            ))}
+          </aside>
+        )}
+        {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
+
+        {view === 'labs' && (
+          <LabView
+            key={`${instance.defId}-${instance.seed}-${mode}`}
+            instance={instance}
+            def={SCENARIO_DEFS.find((d) => d.id === instance.defId)!}
+            mode={mode}
+            progress={progress[instance.defId]}
+            onRestart={() => setInstance(generateScenario(defId, instance.seed))}
+            onRandomize={() => setInstance(generateScenario(defId))}
+            onProgress={(p) => saveProgress(instance.defId, p)}
+          />
+        )}
+        {view === 'sandbox' && <Sandbox />}
+        {view === 'reference' && <Reference />}
+      </div>
+    </div>
+  );
+}
+
+interface LabProps {
+  instance: ScenarioInstance;
+  def: ScenarioDef;
+  mode: Mode;
+  progress?: Prog;
+  onRestart: () => void;
+  onRandomize: () => void;
+  onProgress: (p: Prog) => void;
+}
+
+function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProgress }: LabProps) {
   const devMap = useMemo(() => {
     const m: Record<string, DeviceState> = {};
     for (const d of instance.devices) m[d.id] = d;
     return m;
   }, [instance]);
-
-  const eventsRef = useRef<PingEvent[]>([]);
-
-  // (Re)initialize sessions when the instance changes
-  useEffect(() => {
-    const s: Record<string, Session> = {};
+  const sessions = useRef<Record<string, Session>>({});
+  const events = useRef<PingEvent[]>([]);
+  if (!Object.keys(sessions.current).length) {
     for (const d of instance.devices) {
-      s[d.id] = makeSession(d.kind);
-      s[d.id].buffer.push(`--- Console: ${d.id} (${d.kind}) ---`, '');
+      const s = makeSession(d.kind);
+      s.buffer.push(
+        d.kind === 'pc'
+          ? `--- ${d.name} (host) — ping, tracert, ipconfig [/all|/renew|/release], arp -a ---`
+          : `--- ${d.name} console (${d.kind === 'switch' ? 'multilayer switch' : 'router'}) — ? for help, ★ = on the exam, Tab completes ---`,
+        '',
+      );
+      sessions.current[d.id] = s;
     }
-    sessionsRef.current = s;
-    eventsRef.current = [];
-    setActiveDev(instance.devices[0].id);
-    setOpenHints(new Set());
-  }, [instance]);
+  }
+  const firstDev = instance.devices.find((d) => d.kind !== 'pc')?.id ?? instance.devices[0].id;
+  const [activeDev, setActiveDev] = useState(firstDev);
+  const [, setTick] = useState(0);
+  const [hintLv, setHintLv] = useState<Record<number, number>>({});
+  const startRef = useRef(Date.now());
+  const [now, setNow] = useState(Date.now());
+  const [graded, setGraded] = useState<{ results: boolean[]; ms: number } | null>(null);
+  const exam = mode === 'exam';
+  const limitMs = Math.max(8, instance.objectives.length * 3) * 60000;
 
-  function pickScenario(id: string) {
-    setView('labs');
-    setDefId(id);
-    localStorage.setItem(LAST_KEY, id);
-    setInstance(generateScenario(id));
+  useEffect(() => {
+    if (!exam || graded) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [exam, graded]);
+
+  const sim = { events: events.current, links: instance.links };
+  const live = instance.objectives.map((o) => {
+    try {
+      return o.check(devMap, sim);
+    } catch {
+      return false;
+    }
+  });
+  const allDone = live.length > 0 && live.every(Boolean);
+
+  useEffect(() => {
+    if (!exam && allDone && !progress?.done) onProgress({ done: true });
+  }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function grade() {
+    const ms = Date.now() - startRef.current;
+    const right = live.filter(Boolean).length;
+    setGraded({ results: live, ms });
+    const best = progress?.best;
+    const better = !best || right / live.length > best.right / best.total || (right === best.right && ms < best.ms);
+    onProgress({ attempts: (progress?.attempts ?? 0) + 1, ...(better ? { best: { right, total: live.length, ms } } : {}), ...(right === live.length ? { done: true } : {}) });
   }
 
-  const sim = { events: eventsRef.current, links: instance.links };
-  const results = instance.objectives.map((o) => o.check(devMap, sim));
-  const allDone = results.length > 0 && results.every(Boolean);
-
-  useEffect(() => {
-    if (allDone && !progress[instance.defId]) {
-      const next = { ...progress, [instance.defId]: true };
-      setProgress(next);
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-    }
-  }, [allDone, instance.defId, progress]);
-
-  const examDone = EXAM_DEFS.filter((d) => progress[d.id]).length;
-  const extraDone = EXTRA_DEFS.filter((d) => progress[d.id]).length;
-  const ses = sessionsRef.current[activeDev];
   const dev = devMap[activeDev];
+  const ses = sessions.current[activeDev];
+  const multi = instance.devices.length > 1;
 
-  const scenarioItem = (d: ScenarioDef) => (
-    <button
-      key={d.id}
-      className={`scenario-item ${view === 'labs' && d.id === defId ? 'active' : ''}`}
-      onClick={() => pickScenario(d.id)}
-    >
-      <span className="scenario-topic">{d.topic}</span>
-      <span className="scenario-title">{d.title}</span>
-      {progress[d.id] && <span className="scenario-done">✓</span>}
-    </button>
+  const cycleHint = (i: number) =>
+    setHintLv((h) => {
+      const cur = h[i] ?? 0;
+      const o = instance.objectives[i];
+      let next = cur + 1;
+      if (next === 1 && !o.nudge) next = 2;
+      if (next > 3) next = 0;
+      return { ...h, [i]: next };
+    });
+
+  const task = (
+    <section className="panel task">
+      <div className="panel-head">
+        <h2>
+          <span className="badge">{instance.topic}</span> {instance.title}
+        </h2>
+        <div className="panel-actions">
+          <button onClick={onRestart} title="Same lab, same values, fresh devices">
+            Restart
+          </button>
+          <button onClick={onRandomize} title="Same skill, new topology/values/variant">
+            New variant
+          </button>
+          <button onClick={() => navigator.clipboard?.writeText(window.location.href)} title="Copy a link to exactly this lab">
+            Copy link
+          </button>
+          {def.note && (
+            <a className="btn" href={noteUrl(def.note)} target="_blank" rel="noreferrer" title="Open the matching note in your vault (notes.lan)">
+              Vault note ↗
+            </a>
+          )}
+        </div>
+      </div>
+      <div className="tags">
+        {def.tier === 'exam' && <span className="tag exam">exam topic</span>}
+        {def.tier === 'describe' && <span className="tag describe">describe-level</span>}
+        {def.tier === 'beyond' && <span className="tag beyond">beyond CCNA</span>}
+        {def.troubleshoot && <span className="tag ts">troubleshooting</span>}
+        {exam && !graded && (
+          <span className={`tag timer ${now - startRef.current > limitMs ? 'over' : ''}`}>
+            ⏱ {fmt(now - startRef.current)} / {fmt(limitMs)}
+          </span>
+        )}
+      </div>
+      <div className="description">
+        {instance.description.map((line, i) => (
+          <p key={i}>{line}</p>
+        ))}
+      </div>
+
+      {multi && (
+        <details className="lab-topo" open>
+          <summary>Topology — hover a device for its interfaces, click to open its console</summary>
+          <Topology devices={devMap} links={instance.links} activeDev={activeDev} onSelect={setActiveDev} />
+        </details>
+      )}
+
+      <ol className="objectives">
+        {instance.objectives.map((o, i) => {
+          const state = exam ? (graded ? (graded.results[i] ? 'done' : 'missed') : '') : live[i] ? 'done' : '';
+          const lv = hintLv[i] ?? 0;
+          const devId = objectiveDevice(instance, i);
+          return (
+            <li key={i} className={state}>
+              <div className="objective-row">
+                <span className="objective-mark">{state === 'done' ? '✓' : state === 'missed' ? '✗' : i + 1}</span>
+                <span className="objective-text">{o.text}</span>
+                {(!exam || graded) && (
+                  <button className="hint-btn" onClick={() => cycleHint(i)}>
+                    {lv === 0 ? 'Hint' : lv === 3 ? 'Hide' : lv === 1 ? 'More' : 'Commands'}
+                  </button>
+                )}
+              </div>
+              {lv === 1 && o.nudge && <p className="nudge">{o.nudge}</p>}
+              {lv >= 2 && (
+                <div className="hint">
+                  {multi && <div className="hint-dev">on {devMap[devId]?.name ?? devId}:</div>}
+                  <pre>{o.hint.map((h) => (h === '<Enter>' ? '⏎ (press Enter)' : lv === 2 ? skeleton(h) : h)).join('\n')}</pre>
+                  {lv === 2 && <div className="hint-note">Values hidden — fill them in from the task. "Commands" again shows everything.</div>}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {exam && !graded && (
+        <div className="exam-bar">
+          <span>Exam mode: no hints, no live checks. Grade when you think you're done.</span>
+          <button className="primary" onClick={grade}>
+            Grade
+          </button>
+        </div>
+      )}
+      {exam && graded && (
+        <div className={`complete-banner ${graded.results.every(Boolean) ? '' : 'partial'}`}>
+          Score {graded.results.filter(Boolean).length}/{graded.results.length} in {fmt(graded.ms)}
+          {progress?.best && ` · best ${progress.best.right}/${progress.best.total} (${fmt(progress.best.ms)})`}. Missed items now show hints.
+          <div className="banner-actions">
+            <button onClick={onRestart}>Retry this lab</button>
+            <button className="primary" onClick={onRandomize}>
+              New variant
+            </button>
+          </div>
+        </div>
+      )}
+      {!exam && allDone && (
+        <div className="complete-banner">
+          Lab complete. Run "New variant" for different ports, addressing and task wording — or try it in Exam mode.
+        </div>
+      )}
+    </section>
+  );
+
+  const term = (
+    <section className="term-panel">
+      <div className="dev-tabs" role="tablist">
+        {instance.devices.map((d) => (
+          <button key={d.id} role="tab" aria-selected={d.id === activeDev} className={`dev-tab ${d.id === activeDev ? 'active' : ''} kind-${d.kind}`} onClick={() => setActiveDev(d.id)}>
+            {d.name}
+            {d.name !== d.id ? <span className="dev-id"> {d.id}</span> : null}
+          </button>
+        ))}
+      </div>
+      {dev && ses && (
+        <Terminal key={activeDev} ctx={{ dev, ses, devices: devMap, links: instance.links, events: events.current, sessions: sessions.current }} onChange={() => setTick((t) => t + 1)} />
+      )}
+    </section>
   );
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Cisco CLI Drill</h1>
-        <span className="header-progress">
-          {examDone} / {EXAM_DEFS.length} exam labs · {extraDone} / {EXTRA_DEFS.length} extra
-        </span>
-      </header>
-
-      <div className="layout">
-        <aside className="sidebar">
-          <button
-            className={`scenario-item sandbox-item ${view === 'sandbox' ? 'active' : ''}`}
-            onClick={() => setView('sandbox')}
-          >
-            <span className="scenario-topic">🛠</span>
-            <span className="scenario-title">Sandbox (free play)</span>
-          </button>
-
-          {EXAM_DOMAINS.map((dom) => (
-            <div key={dom}>
-              <div className="side-head">
-                {dom} · {DOMAIN_NAMES[dom] ?? ''}
-              </div>
-              {EXAM_DEFS.filter((d) => d.topic[0] === dom).map(scenarioItem)}
-            </div>
-          ))}
-
-          <button className="side-head side-toggle" onClick={() => setExtraOpen((o) => !o)}>
-            {extraOpen ? '▾' : '▸'} Extra practice
-            <span className="side-sub">not configure-tested</span>
-          </button>
-          {extraOpen && EXTRA_DEFS.map(scenarioItem)}
-        </aside>
-
-        {view === 'sandbox' && <Sandbox />}
-        {view === 'labs' && (
-        <main className="main">
-          <section className="panel">
-            <div className="panel-head">
-              <h2>
-                {instance.topic} — {instance.title}
-              </h2>
-              <div className="panel-actions">
-                <button onClick={() => setInstance(generateScenario(defId, instance.seed))}>
-                  Restart
-                </button>
-                <button onClick={() => setInstance(generateScenario(defId))}>Randomize</button>
-              </div>
-            </div>
-            <div className="description">
-              {instance.description.map((line, i) => (
-                <p key={i}>{line}</p>
-              ))}
-            </div>
-
-            <details className="lab-topo" open>
-              <summary>Topology (hover a device for its interfaces)</summary>
-              <Topology devices={devMap} links={instance.links} />
-            </details>
-
-            <ol className="objectives">
-              {instance.objectives.map((o, i) => (
-                <li key={i} className={results[i] ? 'done' : ''}>
-                  <div className="objective-row">
-                    <span className="objective-mark">{results[i] ? '✓' : '○'}</span>
-                    <span className="objective-text">{o.text}</span>
-                    <button
-                      className="hint-btn"
-                      onClick={() =>
-                        setOpenHints((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(i)) next.delete(i);
-                          else next.add(i);
-                          return next;
-                        })
-                      }
-                    >
-                      {openHints.has(i) ? 'Hide hint' : 'Hint'}
-                    </button>
-                  </div>
-                  {openHints.has(i) && <pre className="hint">{o.hint.join('\n')}</pre>}
-                </li>
-              ))}
-            </ol>
-
-            {allDone && (
-              <div className="complete-banner">
-                Lab complete — nice work. Hit Randomize to run it again with new values.
-              </div>
-            )}
-          </section>
-
-          <section className="term-panel">
-            <div className="dev-tabs">
-              {instance.devices.map((d) => (
-                <button
-                  key={d.id}
-                  className={`dev-tab ${d.id === activeDev ? 'active' : ''}`}
-                  onClick={() => setActiveDev(d.id)}
-                >
-                  {d.name}
-                  {d.name !== d.id ? ` (${d.id})` : ''}
-                </button>
-              ))}
-            </div>
-            {dev && ses && (
-              <Terminal
-                key={String(instance.seed) + activeDev}
-                ctx={{ dev, ses, devices: devMap, links: instance.links, events: eventsRef.current }}
-                onChange={() => setTick((t) => t + 1)}
-              />
-            )}
-          </section>
-        </main>
-        )}
-      </div>
-    </div>
+    <main className="main">
+      <SplitPane left={task} right={term} storageKey="ccd:split-lab" initial={0.42} />
+    </main>
   );
 }

@@ -1004,7 +1004,7 @@ export const SHOW_SPECS: Spec[] = [
     }
     return L;
   }),
-  c(BOTH, 'show ip dhcp snooping binding', (ctx) => [
+  c(BOTH, 'show ip dhcp snooping binding', () => [
     'MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface',
     '------------------  ---------------  ----------  -------------  ----  --------------------',
     'Total number of bindings: 0',

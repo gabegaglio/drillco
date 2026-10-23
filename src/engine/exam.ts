@@ -19,7 +19,7 @@ const EXAM_STEMS = [
   'speed', 'duplex', 'show interfaces', 'show ip interface', 'show interfaces status',
   // 1.6 / 1.8 / 1.10 addressing
   'ip address', 'ipv6 unicast-routing', 'ipv6 address', 'ipv6 enable', 'show ipv6 interface',
-  'ping', 'traceroute', 'ipconfig', 'show arp', 'arp',
+  'ping', 'traceroute', 'tracert', 'ipconfig', 'show arp', 'show ip arp', 'arp -a',
   // 2.1 / 2.2 VLANs, trunks, inter-VLAN routing
   'vlan', 'name', 'show vlan', 'switchport', 'show interfaces trunk', 'show interfaces * switchport',
   'encapsulation dot1q', 'ip routing', 'ip default-gateway', 'show mac address-table',
