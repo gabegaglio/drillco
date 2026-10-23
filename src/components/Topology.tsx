@@ -175,6 +175,52 @@ export default function Topology({ devices, links, positions, editable, tool = '
   });
   const hoverDev = hover ? devices[hover.id] : null;
 
+  // cable geometry: parallel cables are spread apart; each port label sits a fixed distance out
+  // from its device (staggered per parallel cable so labels on a bundle don't collide)
+  const geo = links.flatMap((l, li) => {
+    const pa = pos[l.a[0]];
+    const pb = pos[l.b[0]];
+    if (!pa || !pb) return [];
+    const group = groups.get([l.a[0], l.b[0]].sort().join('|'))!;
+    const gi = group.indexOf(li);
+    const n = group.length;
+    const dx = pb.x - pa.x;
+    const dy = pb.y - pa.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const [ux, uy] = [dx / len, dy / len];
+    const off = (gi - (n - 1) / 2) * 18;
+    const [ox, oy] = [-uy * off, ux * off];
+    const [x1, y1, x2, y2] = [pa.x + ox, pa.y + oy, pb.x + ox, pb.y + oy];
+    const d = Math.max(30, Math.min(len / 2 - 16, 64 + (n > 1 ? gi * 30 : 0)));
+    // nudge the label off the line, to the outer side of the bundle
+    const side = off === 0 ? 1 : Math.sign(off);
+    const [px, py] = [-uy * 9 * side, ux * 9 * side];
+    return [
+      {
+        li,
+        x1,
+        y1,
+        x2,
+        y2,
+        isUp: linkUp(world, l) && linkUp(world, { a: l.b, b: l.a }),
+        // each label slides along its cable: start point, direction, distance, max distance
+        la: { x0: x1 + px, y0: y1 + py + 4, ux, uy, d, max: len / 2 - 8, text: short(l.a[1]), x: 0, y: 0 },
+        lb: { x0: x2 + px, y0: y2 + py + 4, ux: -ux, uy: -uy, d, max: len / 2 - 8, text: short(l.b[1]), x: 0, y: 0 },
+      },
+    ];
+  });
+  // collision pass: a label overlapping one already placed slides further along its own cable
+  const placed: { x: number; y: number; w: number }[] = [];
+  const hits = (x: number, y: number, w: number) => placed.some((q) => Math.abs(q.x - x) < (q.w + w) / 2 + 2 && Math.abs(q.y - y) < 14);
+  for (const lab of geo.flatMap((g) => [g.la, g.lb]).sort((a, b) => a.d - b.d)) {
+    const w = lab.text.length * 7.2 + 4;
+    let d = lab.d;
+    for (let k = 0; k < 8 && hits(lab.x0 + lab.ux * d, lab.y0 + lab.uy * d, w) && d + 16 <= Math.max(lab.max, lab.d); k++) d += 16;
+    lab.x = lab.x0 + lab.ux * d;
+    lab.y = lab.y0 + lab.uy * d;
+    placed.push({ x: lab.x, y: lab.y, w });
+  }
+
   return (
     <div className={`topo-wrap ${editable ? 'editable' : ''} tool-${tool}`} ref={wrapRef}>
       <svg
@@ -192,42 +238,35 @@ export default function Topology({ devices, links, positions, editable, tool = '
           if (wire?.armed) setWire(null);
         }}
       >
-        {links.map((l, li) => {
-          const pa = pos[l.a[0]];
-          const pb = pos[l.b[0]];
-          if (!pa || !pb) return null;
-          const group = groups.get([l.a[0], l.b[0]].sort().join('|'))!;
-          const gi = group.indexOf(li);
-          const dx = pb.x - pa.x;
-          const dy = pb.y - pa.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const off = (gi - (group.length - 1) / 2) * 12;
-          const ox = (-dy / len) * off;
-          const oy = (dx / len) * off;
-          const [x1, y1, x2, y2] = [pa.x + ox, pa.y + oy, pb.x + ox, pb.y + oy];
-          const isUp = linkUp(world, l) && linkUp(world, { a: l.b, b: l.a });
-          const lab = (t: number) => ({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t - 6 });
-          return (
-            <g key={li} className={`topo-link ${isUp ? 'up' : 'down'} ${selLink === li ? 'sel' : ''}`}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} className="topo-link-line" />
-              {editable && (
-                <line
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  className="topo-link-hit"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelLink(li);
-                  }}
-                />
-              )}
-              <text {...lab(0.22)} className="topo-if">{short(l.a[1])}</text>
-              <text {...lab(0.78)} className="topo-if">{short(l.b[1])}</text>
-            </g>
-          );
-        })}
+        {geo.map((g) => (
+          <g key={g.li} className={`topo-link ${g.isUp ? 'up' : 'down'} ${selLink === g.li ? 'sel' : ''}`}>
+            <line x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} className="topo-link-line" />
+            {editable && (
+              <line
+                x1={g.x1}
+                y1={g.y1}
+                x2={g.x2}
+                y2={g.y2}
+                className="topo-link-hit"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelLink(g.li);
+                }}
+              />
+            )}
+          </g>
+        ))}
+        {/* port labels sit above every cable, outlined in the canvas color so lines never cover them */}
+        <g className="topo-labels">
+          {geo.flatMap((g) => [
+            <text key={`${g.li}a`} x={g.la.x} y={g.la.y} className="topo-if">
+              {g.la.text}
+            </text>,
+            <text key={`${g.li}b`} x={g.lb.x} y={g.lb.y} className="topo-if">
+              {g.lb.text}
+            </text>,
+          ])}
+        </g>
 
         {wire && pos[wire.from] && <line x1={pos[wire.from].x} y1={pos[wire.from].y} x2={wire.x} y2={wire.y} className="topo-wire" />}
 

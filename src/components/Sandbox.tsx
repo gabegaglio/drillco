@@ -34,12 +34,16 @@ const ROW_Y: Record<DeviceState['kind'], number> = { router: 60, switch: 210, pc
 
 /** Auto-place a new device in its tier, in the first gap that doesn't crowd anything. */
 function placeNew(kind: DeviceState['kind'], pos: Pos): { x: number; y: number } {
-  const y = ROW_Y[kind];
-  for (let k = 0; k < 40; k++) {
-    const x = 120 + ((k * 150) % 800) + Math.floor(k / 6) * 40;
-    if (!Object.values(pos).some((p) => Math.hypot(p.x - x, p.y - y) < 90)) return { x, y };
+  const y0 = ROW_Y[kind];
+  // slots 260 apart across the tier; when a tier fills up, a staggered second line below it
+  for (let ring = 0; ring < 3; ring++) {
+    for (let k = 0; k < 4; k++) {
+      const x = 130 + k * 250 + (ring % 2) * 125;
+      const y = y0 + ring * 75;
+      if (x < 960 && !Object.values(pos).some((p) => Math.hypot(p.x - x, p.y - y) < 120)) return { x, y };
+    }
   }
-  return { x: 500, y };
+  return { x: 500, y: y0 };
 }
 
 export default function Sandbox() {

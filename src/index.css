@@ -761,10 +761,18 @@ input.search {
   pointer-events: none;
 }
 .topo-if {
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 600;
   text-anchor: middle;
   fill: var(--muted);
   pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.lab-topo .topo-if {
+  stroke: var(--panel-2);
 }
 .topo-link-line {
   stroke-width: 2.4;
