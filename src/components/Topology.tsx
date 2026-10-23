@@ -58,7 +58,18 @@ export default function Topology({ devices, links, positions, editable, tool = '
   const positionsOrAuto = auto.pos;
   const pos: Pos = { ...auto.pos };
   if (drag?.moved) pos[drag.id] = { x: drag.x, y: drag.y };
-  const H = height ?? Math.max(auto.height, 160);
+  // fixed-height canvas (sandbox): make the drawing's aspect match the box so it fills it
+  // edge to edge at any size, and never shrink below the lowest device
+  const [boxW, setBoxW] = useState(0);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !height) return;
+    const ro = new ResizeObserver(([e]) => setBoxW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [height]);
+  const lowest = Math.max(0, ...Object.values(auto.pos).map((p) => p.y)) + 50;
+  const H = height ? Math.max(boxW ? (height * W) / boxW : height, lowest) : Math.max(auto.height, 160);
   const world = { devices, links };
 
   useEffect(() => {
@@ -170,7 +181,7 @@ export default function Topology({ devices, links, positions, editable, tool = '
         ref={svgRef}
         className="topo"
         viewBox={`0 0 ${W} ${H}`}
-        style={height ? { height } : undefined}
+        style={height ? { height: Math.max(height, boxW ? (lowest * boxW) / W : 0) } : undefined}
         role="img"
         aria-label="network topology"
         onPointerMove={move}

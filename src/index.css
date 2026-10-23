@@ -883,7 +883,8 @@ input.search {
   color: var(--muted);
 }
 .resize-bar {
-  height: 10px;
+  height: 14px;
+  touch-action: none;
   cursor: row-resize;
   border-radius: 4px;
   background: linear-gradient(var(--border), var(--border)) center / 60px 3px no-repeat;

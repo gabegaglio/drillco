@@ -58,7 +58,7 @@ export default function Sandbox() {
     }
   });
   const [, setTick] = useState(0);
-  const resizing = useRef<{ y: number; h: number } | null>(null);
+  const resizing = useRef<{ y: number; h: number; max: number } | null>(null);
 
   useEffect(() => {
     const s = load();
@@ -201,13 +201,22 @@ export default function Sandbox() {
         className="resize-bar"
         title="Drag to resize the canvas"
         onPointerDown={(e) => {
-          resizing.current = { y: e.clientY, h: height };
-          (e.target as Element).setPointerCapture(e.pointerId);
+          e.preventDefault();
+          // tallest canvas that still fits on screen (side-by-side layout); stacked layout can scroll
+          const top = (e.currentTarget.previousElementSibling as HTMLElement | null)?.getBoundingClientRect().top ?? 0;
+          const stacked = window.innerWidth <= 1000;
+          resizing.current = { y: e.clientY, h: height, max: stacked ? 1400 : Math.max(220, window.innerHeight - top - 40) };
+          e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
-          if (resizing.current) setHeight(Math.min(1400, Math.max(200, resizing.current.h + (e.clientY - resizing.current.y) * 1.6)));
+          const r = resizing.current;
+          if (r) setHeight(Math.round(Math.min(r.max, Math.max(200, r.h + (e.clientY - r.y)))));
         }}
-        onPointerUp={() => (resizing.current = null)}
+        onPointerUp={(e) => {
+          resizing.current = null;
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }}
+        onPointerCancel={() => (resizing.current = null)}
       />
     </section>
   );
