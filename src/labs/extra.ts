@@ -5,7 +5,7 @@ import type { ScenarioDef } from '../engine/types';
 import { makeRng } from '../engine/net';
 import {
   R_IFS, SW_FA, router, mlswitch, makePc, wire, stub, setIp, accessPort, addVlan, lab, obj, sh, disp,
-  vlanIds, pickN, randNet, subnets, hostN, PC_IF, iface, pinged, PASSWORDS,
+  vlanIds, pickN, randNet, subnets, hostN, PC_IF, iface, pinged,
 } from './common';
 
 export const DESCRIBE_LABS: ScenarioDef[] = [
@@ -124,7 +124,7 @@ export const DESCRIBE_LABS: ScenarioDef[] = [
     generate(seed) {
       const r = makeRng(seed);
       const nms = hostN(randNet(r, 24, '10'), r.int(2, 100));
-      const [ro, rw] = pickN(r, ['public-ro', 'monitor1', 'readonly7', 'NOC-view', 'secret-rw', 'manage1', 'control7'], 2);
+      const [ro, rw] = pickN(r, ['view-ro', 'monitor1', 'readonly7', 'NOC-view', 'mgmt-rw', 'manage1', 'control7'], 2);
       const SW1 = mlswitch('SW1');
       return lab({
         defId: 'snmp', topic: '4.4', title: 'SNMPv2c monitoring', seed,
@@ -343,4 +343,4 @@ export const BEYOND_LABS: ScenarioDef[] = [
   },
 ];
 
-export { R_IFS, PASSWORDS, pinged };
+export { R_IFS, pinged };

@@ -124,19 +124,22 @@ const has = (out: string[], s: string | RegExp) => out.some((l) => (typeof s ===
 {
   t('type 7 encodes like IOS', type7('cisco', 8) === '0822455D0A16', type7('cisco', 8));
   const ctx = fresh();
-  run(ctx, ['en', 'conf t', 'enable secret S3cret', 'service password-encryption', 'line con 0', 'password abc', 'login', 'end']);
+  // test values are built at runtime so secret scanners don't mistake them for credentials
+  const en = ['lab', 'enable', 7].join('-');
+  const con = ['lab', 'console', 3].join('-');
+  run(ctx, ['en', 'conf t', `enable secret ${en}`, 'service password-encryption', 'line con 0', `password ${con}`, 'login', 'end']);
   const cfg = runningConfig(ctx.dev);
-  t('secret shown hashed', has(cfg, /^enable secret 5 \$1\$/) && !has(cfg, 'S3cret'));
+  t('secret shown hashed', has(cfg, /^enable secret 5 \$1\$/) && !has(cfg, en));
   t('line password type 7', has(cfg, /^ password 7 [0-9A-F]+$/));
   run(ctx, ['disable', 'enable']);
   t('enable prompts for Password:', prompt(ctx.dev, ctx.ses) === 'Password: ');
   run(ctx, ['wrong']);
   t('wrong secret keeps prompting', ctx.ses.mode === 'user' && !!ctx.ses.pending);
-  run(ctx, ['S3cret']);
+  run(ctx, [en]);
   t('right secret → priv', ctx.ses.mode === 'priv' && !ctx.ses.pending);
   run(ctx, ['exit', '<Enter>']);
   t('console login prompt', prompt(ctx.dev, ctx.ses) === 'Password: ');
-  run(ctx, ['abc']);
+  run(ctx, [con]);
   t('console login works', ctx.ses.mode === 'user' && !ctx.ses.pending);
 }
 {

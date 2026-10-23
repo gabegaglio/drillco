@@ -47,13 +47,15 @@ export default function Topology({ devices, links, positions, editable, tool = '
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number; moved: boolean; x: number; y: number } | null>(null);
-  const [wire, setWire] = useState<{ from: string; x: number; y: number } | null>(null);
+  const [wire, setWire] = useState<{ from: string; x: number; y: number; armed: boolean } | null>(null);
+  const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState<{ a: string; b: string; pa: string; pb: string } | null>(null);
   const [selLink, setSelLink] = useState<number | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number; flip: boolean } | null>(null);
 
   const W = editable ? FULL_W : labWidth(devices);
   const auto = autoLayout(devices, positions ?? {}, W);
+  const positionsOrAuto = auto.pos;
   const pos: Pos = { ...auto.pos };
   if (drag?.moved) pos[drag.id] = { x: drag.x, y: drag.y };
   const H = height ?? Math.max(auto.height, 160);
@@ -71,23 +73,48 @@ export default function Topology({ devices, links, positions, editable, tool = '
     return () => window.removeEventListener('keydown', esc);
   }, []);
 
+  // screen → drawing coordinates through the SVG's own transform, so letterboxing
+  // (canvas shape ≠ drawing shape) can't make dragged devices drift from the cursor
   const toSvg = (e: { clientX: number; clientY: number }) => {
-    const r = svgRef.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+    const svg = svgRef.current!;
+    const m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const p = pt.matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
   };
   const nodeAt = (x: number, y: number, except?: string) =>
     Object.keys(pos).find((id) => id !== except && Math.hypot(pos[id].x - x, pos[id].y - y) < 34);
+
+  function openPicker(aId: string, bId: string) {
+    const a = devices[aId];
+    const b = devices[bId];
+    const pa = suggestPort(a, b, links);
+    const pb = suggestPort(b, a, links);
+    if (pa && pb) setDialog({ a: a.id, b: b.id, pa, pb });
+    else setDialog(null);
+    setNotice(!pa || !pb ? `${!pa ? a.name : b.name} has no free ports.` : '');
+  }
 
   function down(e: React.PointerEvent, id: string) {
     e.stopPropagation();
     setHover(null);
     setSelLink(null);
     const p = toSvg(e);
-    (e.target as Element).setPointerCapture?.(e.pointerId);
     if (editable && tool === 'cable') {
-      setWire({ from: id, x: p.x, y: p.y });
+      // click-click: second click on another device finishes the connection
+      if (wire && wire.from !== id) {
+        openPicker(wire.from, id);
+        setWire(null);
+        return;
+      }
+      setDialog(null);
+      setWire({ from: id, x: p.x, y: p.y, armed: false });
       return;
     }
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     setDrag({ id, dx: p.x - pos[id].x, dy: p.y - pos[id].y, moved: false, x: pos[id].x, y: pos[id].y });
   }
   function move(e: React.PointerEvent) {
@@ -96,22 +123,22 @@ export default function Topology({ devices, links, positions, editable, tool = '
     if (drag) {
       const x = Math.min(W - 30, Math.max(30, p.x - drag.dx));
       const y = Math.min(H - 30, Math.max(25, p.y - drag.dy));
-      const moved = drag.moved || Math.hypot(x - pos[drag.id].x, y - pos[drag.id].y) > 4;
+      const moved = drag.moved || Math.hypot(x - (positionsOrAuto[drag.id]?.x ?? x), y - (positionsOrAuto[drag.id]?.y ?? y)) > 4;
       setDrag({ ...drag, x, y, moved });
     }
   }
   function up(e: React.PointerEvent) {
-    if (wire) {
+    if (wire && !wire.armed) {
       const p = toSvg(e);
       const target = nodeAt(p.x, p.y, wire.from);
       if (target) {
-        const a = devices[wire.from];
-        const b = devices[target];
-        const pa = suggestPort(a, b, links);
-        const pb = suggestPort(b, a, links);
-        if (pa && pb) setDialog({ a: a.id, b: b.id, pa, pb });
+        // dragged straight onto another device
+        openPicker(wire.from, target);
+        setWire(null);
+      } else {
+        // a plain click on the first device: keep the line attached to the cursor
+        setWire({ ...wire, x: p.x, y: p.y, armed: true });
       }
-      setWire(null);
     }
     if (drag) {
       if (drag.moved) onMove?.(drag.id, Math.round(drag.x), Math.round(drag.y));
@@ -149,7 +176,10 @@ export default function Topology({ devices, links, positions, editable, tool = '
         onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={() => setHover(null)}
-        onClick={() => setSelLink(null)}
+        onClick={() => {
+          setSelLink(null);
+          if (wire?.armed) setWire(null);
+        }}
       >
         {links.map((l, li) => {
           const pa = pos[l.a[0]];
@@ -199,6 +229,7 @@ export default function Topology({ devices, links, positions, editable, tool = '
               key={id}
               className="topo-g"
               onPointerDown={(e) => down(e, id)}
+              onClick={(e) => e.stopPropagation()} // a device click must not reach the canvas's "cancel" handler
               onDoubleClick={() => onSelect?.(id)}
               onPointerEnter={(e) => {
                 if (drag || wire) return;
@@ -231,6 +262,15 @@ export default function Topology({ devices, links, positions, editable, tool = '
           );
         })}
       </svg>
+
+      {editable && tool === 'cable' && !dialog && (
+        <div className="topo-status">
+          {notice ||
+            (wire
+              ? `Connecting from ${devices[wire.from]?.name} — now click the device to connect to (Esc or click empty space to cancel).`
+              : 'Connect mode: click the first device, then the second. You\'ll pick the ports next.')}
+        </div>
+      )}
 
       {hoverDev && hover && <DevicePopup dev={hoverDev} links={links} devices={devices} x={hover.x} y={hover.y} flip={hover.flip} />}
 

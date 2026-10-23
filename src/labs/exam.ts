@@ -7,7 +7,7 @@ import type { ScenarioDef } from '../engine/types';
 import { makeRng, ipInt, intIp, v6Compress, v6Expand, expandVlanList } from '../engine/net';
 import { stpView, ospfSegmentRoles, discoveryNeighbors, duplexMismatch } from '../engine/topology';
 import {
-  R_IFS, SW_FA, R_NAMES, SW_NAMES, VLAN_NAMES, PASSWORDS, USERS, DOMAINS, PC_IF,
+  R_IFS, SW_FA, R_NAMES, SW_NAMES, VLAN_NAMES, labPassword, labPasswords, USERS, DOMAINS, PC_IF,
   router, mlswitch, makePc, wire, stub, setIp, accessPort, trunkPort, addVlan, lab, obj, sh, disp,
   vlanIds, pickN, randNet, subnets, hostN, lastHost, maskOf,
   W, iface, pinged, loggedIn, ipIs, up, ospfOn, ospfFull, hasRoute, trunking, bundled, rootIs, saved, v6On, aclRaws, vtyAll,
@@ -1043,7 +1043,7 @@ export const EXAM_LABS: ScenarioDef[] = [
       const host = r.pick(SW_NAMES);
       const domain = r.pick(DOMAINS);
       const user = r.pick(USERS);
-      const pass = r.pick(PASSWORDS);
+      const pass = labPassword(r);
       const bits = r.pick([1024, 2048]);
       const all16 = r.chance(0.5);
       const mgmt = randNet(r, 24, '10');
@@ -1089,7 +1089,7 @@ export const EXAM_LABS: ScenarioDef[] = [
     note: 'study/ccna/day-3-cli-intro/cli_intro',
     generate(seed) {
       const r = makeRng(seed);
-      const [enPw, conPw, vtyPw] = pickN(r, PASSWORDS, 3);
+      const [enPw, conPw, vtyPw] = labPasswords(r, 3);
       const timeout = r.pick([5, 10, 15]);
       const R1 = router('R1');
       R1.name = r.pick(R_NAMES);

@@ -1018,3 +1018,15 @@ input.search {
     font-size: 16px; /* stops iOS from zooming on focus */
   }
 }
+
+.topo-status {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 13px;
+}
+.seg button svg {
+  vertical-align: -3px;
+}

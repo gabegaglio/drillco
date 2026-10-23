@@ -148,8 +148,13 @@ export default function Sandbox() {
           <button className={tool === 'move' ? 'on' : ''} onClick={() => setTool('move')} title="Drag devices to move them">
             Move
           </button>
-          <button className={tool === 'cable' ? 'on' : ''} onClick={() => setTool('cable')} title="Drag from one device to another to cable them">
-            Cable
+          <button className={tool === 'cable' ? 'on' : ''} onClick={() => setTool('cable')} title="Connect two devices with a cable: click one, then the other">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="3" cy="13" r="2" fill="currentColor" />
+              <circle cx="13" cy="3" r="2" fill="currentColor" />
+              <line x1="3" y1="13" x2="13" y2="3" stroke="currentColor" strokeWidth="1.8" />
+            </svg>
+            Connect
           </button>
         </div>
         <div className="btn-group">
@@ -167,8 +172,8 @@ export default function Sandbox() {
       </div>
       <p className="hint-line">
         {tool === 'cable'
-          ? 'Drag from one device onto another, then pick the ports. Click a cable to unplug it.'
-          : 'Drag devices to rearrange · click one to open its console · switch to Cable to wire them. CLI also works: connect g0/0 SW1 g0/1'}
+          ? 'Click a cable to unplug it. Click Move when you are done wiring.'
+          : 'Drag devices to rearrange · click one to open its console · use Connect to cable two devices (CLI also works: connect g0/0 SW1 g0/1).'}
       </p>
       <Topology
         devices={devices}
