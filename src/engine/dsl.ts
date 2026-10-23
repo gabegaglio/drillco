@@ -4,10 +4,8 @@ import { V } from './net';
 // Help text shown for keywords when the user presses `?`.
 // Deliberately a bit more descriptive than real IOS.
 export const KW_HELP: Record<string, string> = {
-  enable: 'Enter privileged EXEC mode (prompt changes from > to #)',
   disable: 'Return to user EXEC mode',
   configure: 'Enter configuration mode',
-  terminal: 'Configure from the terminal (this session)',
   exit: 'Leave the current mode (one level up)',
   end: 'Return directly to privileged EXEC mode from any config mode',
   do: 'Run an EXEC-level command (like show) from within config mode',
@@ -20,25 +18,19 @@ export const KW_HELP: Record<string, string> = {
   no: 'Negate or remove a command / restore its default',
   shutdown: 'Administratively disable the interface',
   description: 'Add a text description to the interface',
-  ip: 'IPv4 settings',
   ipv6: 'IPv6 settings',
   address: 'Set an address',
   dhcp: 'Obtain the address via DHCP (device becomes a DHCP client)',
   'eui-64': 'Build the interface ID from the MAC address (modified EUI-64)',
   autoconfig: 'Use SLAAC — learn the prefix from router advertisements',
   'unicast-routing': 'Enable IPv6 routing on this device (required to route IPv6)',
-  route: 'Configure a static route',
   vlan: 'VLAN configuration / VLAN number',
   name: 'Assign a name',
-  switchport: 'Layer 2 switching configuration for this port',
-  mode: 'Set the operating mode',
   access: 'Port belongs to one VLAN (end-host port)',
-  trunk: 'Port carries multiple VLANs between switches (802.1Q)',
   dynamic: 'Negotiate trunking with DTP',
   auto: 'Passive DTP — trunks only if the other side initiates',
   desirable: 'Active DTP — actively tries to form a trunk / PAgP active',
   voice: 'Voice VLAN for an attached IP phone',
-  encapsulation: 'Set the trunking encapsulation protocol',
   dot1q: 'IEEE 802.1Q tagging',
   native: 'VLAN that is sent untagged on the trunk',
   allowed: 'Restrict which VLANs the trunk carries',
@@ -115,8 +107,6 @@ export const KW_HELP: Record<string, string> = {
   ssh: 'Secure Shell',
   telnet: 'Telnet (unencrypted)',
   all: 'Allow all protocols',
-  none: 'Allow no incoming connections',
-  version: 'Protocol version',
   'port-security': 'Limit which/how many MAC addresses may use this port',
   maximum: 'Maximum number of secure MAC addresses',
   violation: 'Action taken when the limit is exceeded',
@@ -126,12 +116,10 @@ export const KW_HELP: Record<string, string> = {
   sticky: 'Learn MACs dynamically and save them to the running config',
   snooping: 'DHCP snooping — filter rogue DHCP servers',
   trust: 'Mark this port as trusted (server/uplink side)',
-  arp: 'ARP settings',
   inspection: 'Dynamic ARP Inspection — validate ARP against the snooping binding table',
   cdp: 'Cisco Discovery Protocol',
   lldp: 'Link Layer Discovery Protocol (open standard)',
   run: 'Enable the protocol globally',
-  'running-config': 'The active configuration in RAM',
   'startup-config': 'The saved configuration in NVRAM',
   memory: 'Save to NVRAM',
   brief: 'Summary output',
@@ -147,6 +135,51 @@ export const KW_HELP: Record<string, string> = {
   'exec-timeout': 'Idle timeout for this line (minutes seconds)',
   ping: 'Send ICMP echo requests to test reachability',
   ipconfig: "Show this PC's IP address, mask, and gateway",
+  logout: 'Exit from the EXEC (ends the console session)',
+  routing: 'Enable IP routing (turns a multilayer switch into a router)',
+  encapsulation: 'Set the encapsulation (802.1Q tag) for this subinterface',
+  speed: 'Configure the port speed (auto-negotiates when not set)',
+  duplex: 'Configure duplex (full/half; auto-negotiates when not set)',
+  full: 'Full duplex',
+  half: 'Half duplex',
+  remove: 'Remove VLANs from the current allowed list',
+  except: 'Allow all VLANs except the listed ones',
+  none: 'No VLANs / no protocol',
+  priority: 'Priority value',
+  'link-type': 'Specify the link type for spanning tree',
+  loopguard: 'Loop guard — block a port that stops receiving BPDUs',
+  loop: 'Loop guard on this port',
+  mode: 'Set the operating mode',
+  'rapid-pvst': 'Rapid PVST+ (802.1w per VLAN)',
+  pvst: 'PVST+ (802.1D per VLAN, the default)',
+  mst: 'Multiple Spanning Tree (802.1s)',
+  'channel-protocol': 'Set the EtherChannel negotiation protocol for this port',
+  lacp: 'IEEE 802.3ad Link Aggregation Control Protocol',
+  pagp: "Cisco's Port Aggregation Protocol",
+  transmit: 'Send LLDP advertisements out of this port',
+  receive: 'Accept LLDP advertisements on this port',
+  remark: 'Add a comment line to the ACL',
+  resequence: 'Renumber the entries of an ACL',
+  banner: 'Define a login banner',
+  motd: 'Message-of-the-day banner (shown before login)',
+  erase: 'Erase a filesystem / the startup-config',
+  reload: 'Restart the device (running-config is replaced by startup-config)',
+  traceroute: 'Trace the route hop-by-hop to a destination',
+  'link-local': 'Use this as the interface link-local address',
+  anycast: 'Configure as an anycast address',
+  enable: 'Enable privileged mode / enable this feature',
+  terminal: 'Configure from the terminal (this session) / terminal settings',
+  length: 'Lines per screen (0 = no paging)',
+  'mac-address-table': 'MAC address table',
+  'address-table': 'MAC address table',
+  mac: 'MAC address information',
+  arp: 'ARP table / ARP settings',
+  route: 'IP routing table / configure a static route',
+  'running-config': 'The active configuration in RAM',
+  version: 'System hardware and software status / protocol version',
+  trunk: 'Trunk ports / carry multiple VLANs (802.1Q)',
+  switchport: 'Layer 2 switchport settings (no switchport = routed port)',
+  'ip': 'IPv4 settings',
 };
 
 export function kw(word: string, opts?: { optional?: boolean }): Tok {
@@ -160,8 +193,16 @@ export function p(
   validator?: keyof typeof V | ((s: string) => boolean),
   opts?: { optional?: boolean },
 ): Tok {
-  const validate =
+  let validate =
     typeof validator === 'function' ? validator : validator ? V[validator] : V.word;
+  // numeric params enforce the range in their placeholder, like IOS: <1-4094>
+  const range = placeholder.match(/^(\d+)-(\d+)$/) ?? placeholder.match(/^(\d+)()$/);
+  if (validator === 'num' && range) {
+    const lo = +range[1];
+    const hi = range[2] === '' ? lo : +range[2];
+    validate = (s) => V.num(s) && +s >= lo && +s <= hi;
+  }
+  if (validator === 'vlist') validate = (s) => V.vlist(s) && s.split(/[,-]/).every((x) => +x >= 1 && +x <= 4094);
   return { kind: 'param', word: name, placeholder, help, validate, optional: opts?.optional };
 }
 
