@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeviceState, Link } from '../engine/types';
 import { maskBits, shortIf } from '../engine/net';
 import { ifStatus, linkUp, isLogical, isPo } from '../engine/topology';
 
-import { autoLayout, labWidth, W as FULL_W, type Pos, type Tool } from './layout';
+import { autoLayout, labWidth, W as FULL_W, type Pos, type Tool, type View, type Vis } from './layout';
 
 const short = (n: string) => shortIf(n).replace('Gi', 'g').replace('Fa', 'f').replace('Po', 'po');
 
@@ -35,7 +35,11 @@ interface Props {
   positions?: Pos;
   editable?: boolean;
   tool?: Tool;
-  height?: number;
+  /** editable board: saved camera (omit to fit the devices on first show) */
+  view?: View;
+  onView?: (v: View, visible: Vis) => void;
+  /** bump to re-fit the camera around every device */
+  fitSignal?: number;
   activeDev?: string;
   onMove?: (id: string, x: number, y: number) => void;
   onConnect?: (aDev: string, aIf: string, bDev: string, bIf: string) => void;
@@ -43,34 +47,102 @@ interface Props {
   onSelect?: (id: string) => void;
 }
 
-export default function Topology({ devices, links, positions, editable, tool = 'move', height, activeDev, onMove, onConnect, onDisconnect, onSelect }: Props) {
+type At = { x: number; y: number };
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+export default function Topology({ devices, links, positions, editable, tool = 'move', view: savedView, onView, fitSignal = 0, activeDev, onMove, onConnect, onDisconnect, onSelect }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number; moved: boolean; x: number; y: number } | null>(null);
   const [wire, setWire] = useState<{ from: string; x: number; y: number; armed: boolean } | null>(null);
   const [notice, setNotice] = useState('');
-  const [dialog, setDialog] = useState<{ a: string; b: string; pa: string; pb: string } | null>(null);
-  const [selLink, setSelLink] = useState<number | null>(null);
+  const [dialog, setDialog] = useState<{ a: string; b: string; pa: string; pb: string; at: At } | null>(null);
+  const [selLink, setSelLink] = useState<{ li: number; at: At } | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number; flip: boolean } | null>(null);
 
+  const board = !!editable; // sandbox: fixed-size, endlessly pannable/zoomable board
   const W = editable ? FULL_W : labWidth(devices);
   const auto = autoLayout(devices, positions ?? {}, W);
   const positionsOrAuto = auto.pos;
   const pos: Pos = { ...auto.pos };
   if (drag?.moved) pos[drag.id] = { x: drag.x, y: drag.y };
-  // fixed-height canvas (sandbox): make the drawing's aspect match the box so it fills it
-  // edge to edge at any size, and never shrink below the lowest device
-  const [boxW, setBoxW] = useState(0);
+  const H = Math.max(auto.height, 160);
+  const world = { devices, links };
+  const hasDevices = Object.keys(devices).length > 0;
+
+  // ---- board camera ----
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [view, setViewState] = useState<View>(savedView ?? { x: 0, y: 0, z: 1 });
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const needsFit = useRef(!savedView);
+  const pan = useRef<{ sx: number; sy: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const panMoved = useRef(false);
+  const report = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const setView = (v: View) => {
+    viewRef.current = v;
+    setViewState(v);
+    // persist after the gesture settles, not on every pointer move
+    clearTimeout(report.current);
+    report.current = setTimeout(() => onView?.(v, { x: v.x, y: v.y, w: box.w / v.z, h: box.h / v.z }), 250);
+  };
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el || !height) return;
-    const ro = new ResizeObserver(([e]) => setBoxW(e.contentRect.width));
+    if (!board || !el) return;
+    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [height]);
-  const lowest = Math.max(0, ...Object.values(auto.pos).map((p) => p.y)) + 50;
-  const H = height ? Math.max(boxW ? (height * W) / boxW : height, lowest) : Math.max(auto.height, 160);
-  const world = { devices, links };
+  }, [board, hasDevices]); // the wrapper element changes when the first device appears
+  function fit() {
+    const ps = Object.values(auto.pos);
+    if (!ps.length || !box.w || !box.h) return;
+    const xs = ps.map((p) => p.x);
+    const ys = ps.map((p) => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs) - 90, Math.max(...xs) + 90, Math.min(...ys) - 70, Math.max(...ys) + 80];
+    const z = clamp(Math.min(box.w / (x1 - x0), box.h / (y1 - y0)), 0.35, 1.25);
+    setView({ x: (x0 + x1) / 2 - box.w / z / 2, y: (y0 + y1) / 2 - box.h / z / 2, z });
+  }
+  useEffect(() => {
+    if (!board || !box.w) return;
+    if (needsFit.current && hasDevices) {
+      needsFit.current = false;
+      fit();
+    } else onView?.(viewRef.current, { x: viewRef.current.x, y: viewRef.current.y, w: box.w / viewRef.current.z, h: box.h / viewRef.current.z });
+  }, [box.w, box.h, hasDevices]); // eslint-disable-line react-hooks/exhaustive-deps
+  const firstFit = useRef(fitSignal);
+  useEffect(() => {
+    if (fitSignal !== firstFit.current) fit();
+  }, [fitSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zoomAround = (z2: number, mx = box.w / 2, my = box.h / 2) => {
+    const cur = viewRef.current;
+    const z = clamp(z2, 0.3, 2.5);
+    const wx = cur.x + mx / cur.z;
+    const wy = cur.y + my / cur.z;
+    setView({ x: wx - mx / z, y: wy - my / z, z });
+  };
+  // wheel = pan, ctrl/⌘+wheel (and trackpad pinch) = zoom at the cursor; non-passive so the page doesn't scroll
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!board || !svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const cur = viewRef.current;
+      if (e.ctrlKey || e.metaKey) {
+        const r = svg.getBoundingClientRect();
+        zoomAround(cur.z * Math.exp(-e.deltaY * 0.0018), e.clientX - r.left, e.clientY - r.top);
+        return;
+      }
+      const k = e.deltaMode === 1 ? 16 : 1; // line-based wheels
+      const [dx, dy] = e.shiftKey && !e.deltaX ? [e.deltaY, 0] : [e.deltaX, e.deltaY];
+      setView({ ...cur, x: cur.x + (dx * k) / cur.z, y: cur.y + (dy * k) / cur.z });
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }); // re-bound each render so zoomAround/setView see the current box size
+  const anchor = (e: { clientX: number; clientY: number }): At => {
+    const wr = wrapRef.current?.getBoundingClientRect();
+    return wr ? { x: e.clientX - wr.left, y: e.clientY - wr.top } : { x: 0, y: 0 };
+  };
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -99,12 +171,12 @@ export default function Topology({ devices, links, positions, editable, tool = '
   const nodeAt = (x: number, y: number, except?: string) =>
     Object.keys(pos).find((id) => id !== except && Math.hypot(pos[id].x - x, pos[id].y - y) < 34);
 
-  function openPicker(aId: string, bId: string) {
+  function openPicker(aId: string, bId: string, at: At) {
     const a = devices[aId];
     const b = devices[bId];
     const pa = suggestPort(a, b, links);
     const pb = suggestPort(b, a, links);
-    if (pa && pb) setDialog({ a: a.id, b: b.id, pa, pb });
+    if (pa && pb) setDialog({ a: a.id, b: b.id, pa, pb, at });
     else setDialog(null);
     setNotice(!pa || !pb ? `${!pa ? a.name : b.name} has no free ports.` : '');
   }
@@ -117,7 +189,7 @@ export default function Topology({ devices, links, positions, editable, tool = '
     if (editable && tool === 'cable') {
       // click-click: second click on another device finishes the connection
       if (wire && wire.from !== id) {
-        openPicker(wire.from, id);
+        openPicker(wire.from, id, anchor(e));
         setWire(null);
         return;
       }
@@ -128,23 +200,42 @@ export default function Topology({ devices, links, positions, editable, tool = '
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     setDrag({ id, dx: p.x - pos[id].x, dy: p.y - pos[id].y, moved: false, x: pos[id].x, y: pos[id].y });
   }
+  function bgDown(e: React.PointerEvent) {
+    // empty board: drag to pan (devices stop propagation, so this is only the background)
+    if (!board || e.button !== 0) return;
+    pan.current = { sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+  }
   function move(e: React.PointerEvent) {
+    const pn = pan.current;
+    if (pn) {
+      const dx = e.clientX - pn.sx;
+      const dy = e.clientY - pn.sy;
+      if (pn.moved || Math.hypot(dx, dy) > 3) {
+        pn.moved = true;
+        setView({ ...view, x: pn.vx - dx / view.z, y: pn.vy - dy / view.z });
+      }
+    }
     const p = toSvg(e);
     if (wire) setWire({ ...wire, x: p.x, y: p.y });
     if (drag) {
-      const x = Math.min(W - 30, Math.max(30, p.x - drag.dx));
-      const y = Math.min(H - 30, Math.max(25, p.y - drag.dy));
+      const x = board ? p.x - drag.dx : Math.min(W - 30, Math.max(30, p.x - drag.dx));
+      const y = board ? p.y - drag.dy : Math.min(H - 30, Math.max(25, p.y - drag.dy));
       const moved = drag.moved || Math.hypot(x - (positionsOrAuto[drag.id]?.x ?? x), y - (positionsOrAuto[drag.id]?.y ?? y)) > 4;
       setDrag({ ...drag, x, y, moved });
     }
   }
   function up(e: React.PointerEvent) {
+    if (pan.current) {
+      panMoved.current = pan.current.moved;
+      pan.current = null;
+    }
     if (wire && !wire.armed) {
       const p = toSvg(e);
       const target = nodeAt(p.x, p.y, wire.from);
       if (target) {
         // dragged straight onto another device
-        openPicker(wire.from, target);
+        openPicker(wire.from, target, anchor(e));
         setWire(null);
       } else {
         // a plain click on the first device: keep the line attached to the cursor
@@ -161,7 +252,7 @@ export default function Topology({ devices, links, positions, editable, tool = '
   const ids = Object.keys(devices);
   if (!ids.length) {
     return (
-      <div className="topo-empty" style={{ height: height ?? 160 }}>
+      <div className={`topo-empty ${board ? 'board' : ''}`} ref={wrapRef} style={board ? undefined : { height: 160 }}>
         No devices yet — add a router, switch or PC.
       </div>
     );
@@ -226,20 +317,35 @@ export default function Topology({ devices, links, positions, editable, tool = '
       <svg
         ref={svgRef}
         className="topo"
-        viewBox={`0 0 ${W} ${H}`}
-        style={height ? { height: Math.max(height, boxW ? (lowest * boxW) / W : 0) } : undefined}
+        viewBox={board ? `${view.x} ${view.y} ${(box.w || W) / view.z} ${(box.h || H) / view.z}` : `0 0 ${W} ${H}`}
         role="img"
         aria-label="network topology"
+        onPointerDown={bgDown}
         onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={() => setHover(null)}
         onClick={() => {
+          if (panMoved.current) {
+            panMoved.current = false; // that was a pan, not a click
+            return;
+          }
           setSelLink(null);
+          setDialog(null);
           if (wire?.armed) setWire(null);
         }}
       >
+        {board && (
+          <>
+            <defs>
+              <pattern id="board-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1.1" className="topo-grid-dot" />
+              </pattern>
+            </defs>
+            <rect x={view.x} y={view.y} width={(box.w || W) / view.z} height={(box.h || H) / view.z} fill="url(#board-grid)" />
+          </>
+        )}
         {geo.map((g) => (
-          <g key={g.li} className={`topo-link ${g.isUp ? 'up' : 'down'} ${selLink === g.li ? 'sel' : ''}`}>
+          <g key={g.li} className={`topo-link ${g.isUp ? 'up' : 'down'} ${selLink?.li === g.li ? 'sel' : ''}`}>
             <line x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} className="topo-link-line" />
             {editable && (
               <line
@@ -248,9 +354,11 @@ export default function Topology({ devices, links, positions, editable, tool = '
                 x2={g.x2}
                 y2={g.y2}
                 className="topo-link-hit"
+                onPointerDown={(e) => e.stopPropagation()} // clicking a cable must not start a pan
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelLink(g.li);
+                  setDialog(null);
+                  setSelLink({ li: g.li, at: anchor(e) });
                 }}
               />
             )}
@@ -324,54 +432,112 @@ export default function Topology({ devices, links, positions, editable, tool = '
 
       {hoverDev && hover && <DevicePopup dev={hoverDev} links={links} devices={devices} x={hover.x} y={hover.y} flip={hover.flip} />}
 
-      {editable && selLink !== null && links[selLink] && (
-        <div className="topo-dialog">
-          <span>
-            {devices[links[selLink].a[0]]?.name} {short(links[selLink].a[1])} ⟷ {devices[links[selLink].b[0]]?.name} {short(links[selLink].b[1])}
-          </span>
-          <button
-            onClick={() => {
-              onDisconnect?.(links[selLink]);
-              setSelLink(null);
-            }}
-          >
-            Unplug
-          </button>
-          <button onClick={() => setSelLink(null)}>Cancel</button>
-        </div>
+      {editable && selLink !== null && links[selLink.li] && (
+        <Floating at={selLink.at} key={`l${selLink.at.x},${selLink.at.y}`}>
+          <div className="float-title">Cable</div>
+          <div className="float-cable">
+            {devices[links[selLink.li].a[0]]?.name} <b>{short(links[selLink.li].a[1])}</b> ⟷ {devices[links[selLink.li].b[0]]?.name} <b>{short(links[selLink.li].b[1])}</b>
+          </div>
+          <div className="float-actions">
+            <button
+              className="danger"
+              autoFocus
+              onClick={() => {
+                onDisconnect?.(links[selLink.li]);
+                setSelLink(null);
+              }}
+            >
+              Unplug
+            </button>
+            <button onClick={() => setSelLink(null)}>Cancel</button>
+          </div>
+        </Floating>
       )}
 
       {dialog && (
-        <div className="topo-dialog">
-          <label>
-            <b>{devices[dialog.a].name}</b>
-            <select value={dialog.pa} onChange={(e) => setDialog({ ...dialog, pa: e.target.value })}>
-              {freePorts(devices[dialog.a], links).map((p) => (
-                <option key={p} value={p}>{short(p)}</option>
-              ))}
-            </select>
-          </label>
-          <span>⟷</span>
-          <label>
-            <b>{devices[dialog.b].name}</b>
-            <select value={dialog.pb} onChange={(e) => setDialog({ ...dialog, pb: e.target.value })}>
-              {freePorts(devices[dialog.b], links).map((p) => (
-                <option key={p} value={p}>{short(p)}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="primary"
-            onClick={() => {
+        <Floating at={dialog.at} key={`d${dialog.at.x},${dialog.at.y}`}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
               onConnect?.(dialog.a, dialog.pa, dialog.b, dialog.pb);
               setDialog(null);
             }}
           >
-            Connect
+            <div className="float-title">Connect cable</div>
+            {(
+              [
+                ['a', 'pa'],
+                ['b', 'pb'],
+              ] as const
+            ).map(([d, p]) => (
+              <label key={d} className="float-row">
+                <span>{devices[dialog[d]].name}</span>
+                <select value={dialog[p]} onChange={(e) => setDialog({ ...dialog, [p]: e.target.value })} autoFocus={d === 'a'}>
+                  {freePorts(devices[dialog[d]], links).map((port) => (
+                    <option key={port} value={port}>
+                      {port}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <div className="float-actions">
+              <button type="submit" className="primary">
+                Connect
+              </button>
+              <button type="button" onClick={() => setDialog(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Floating>
+      )}
+
+      {board && (
+        <div className="board-ctl" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={() => zoomAround(view.z / 1.2)} title="Zoom out (Ctrl+scroll)" aria-label="Zoom out">
+            −
           </button>
-          <button onClick={() => setDialog(null)}>Cancel</button>
+          <button onClick={() => zoomAround(1)} title="Reset zoom to 100%">
+            {Math.round(view.z * 100)}%
+          </button>
+          <button onClick={() => zoomAround(view.z * 1.2)} title="Zoom in (Ctrl+scroll)" aria-label="Zoom in">
+            +
+          </button>
+          <button onClick={fit} title="Fit every device on screen">
+            Fit
+          </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Small popover anchored at the cursor, flipped/clamped so it stays inside the board. */
+function Floating({ at, children }: { at: At; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState({ x: at.x + 12, y: at.y + 12 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const parent = el?.offsetParent as HTMLElement | null;
+    if (!el || !parent) return;
+    const [W, H, w, h] = [parent.clientWidth, parent.clientHeight, el.offsetWidth, el.offsetHeight];
+    let x = at.x + 12;
+    let y = at.y + 12;
+    if (x + w > W - 8) x = at.x - 12 - w;
+    if (y + h > H - 8) y = at.y - 12 - h;
+    setP({ x: clamp(x, 8, Math.max(8, W - w - 8)), y: clamp(y, 8, Math.max(8, H - h - 8)) });
+  }, [at.x, at.y]);
+  return (
+    <div
+      ref={ref}
+      className="topo-float"
+      role="dialog"
+      style={{ left: p.x, top: p.y }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {children}
     </div>
   );
 }

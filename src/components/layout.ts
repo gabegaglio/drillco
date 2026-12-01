@@ -2,6 +2,10 @@ import type { DeviceState } from '../engine/types';
 
 export type Pos = Record<string, { x: number; y: number }>;
 export type Tool = 'move' | 'cable';
+/** Sandbox board camera: top-left corner of the visible area in drawing units, and zoom. */
+export type View = { x: number; y: number; z: number };
+/** Visible drawing-space rectangle of the board. */
+export type Vis = { x: number; y: number; w: number; h: number };
 
 export const W = 1000;
 const PAD = 70;

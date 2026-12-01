@@ -4,11 +4,10 @@ import { makeDevice, makeSession, normalizeDevice } from '../engine/device';
 import Terminal from './Terminal';
 import PcSettings, { PcTabs, type PcView } from './PcSettings';
 import Topology from './Topology';
-import { autoLayout, type Pos, type Tool } from './layout';
+import { autoLayout, type Pos, type Tool, type View, type Vis } from './layout';
 import SplitPane from './SplitPane';
 
 const KEY = 'ccd:sandbox';
-const HKEY = 'ccd:sandbox-height';
 const R_IFS = ['GigabitEthernet0/0', 'GigabitEthernet0/1', 'GigabitEthernet0/2'];
 const SW_IFS = [...Array.from({ length: 12 }, (_, k) => `FastEthernet0/${k + 1}`), 'GigabitEthernet0/1', 'GigabitEthernet0/2'];
 
@@ -16,6 +15,7 @@ interface Saved {
   devices: Record<string, DeviceState>;
   links: Link[];
   pos?: Pos;
+  view?: View;
 }
 
 function load(): Saved {
@@ -33,15 +33,36 @@ function load(): Saved {
 
 const ROW_Y: Record<DeviceState['kind'], number> = { router: 60, switch: 210, pc: 360 };
 
-/** Auto-place a new device in its tier, in the first gap that doesn't crowd anything. */
-function placeNew(kind: DeviceState['kind'], pos: Pos): { x: number; y: number } {
+const crowded = (pos: Pos, x: number, y: number) => Object.values(pos).some((p) => Math.hypot(p.x - x, p.y - y) < 120);
+
+/** Auto-place a new device: in its tier if that spot is on screen, else in the first free
+ *  spot spiralling out from the middle of what you're looking at. */
+function placeNew(kind: DeviceState['kind'], pos: Pos, vis: Vis | null): { x: number; y: number } {
+  const tiered = placeTier(kind, pos);
+  const inView = (q: { x: number; y: number }) => !vis || (q.x > vis.x + 40 && q.x < vis.x + vis.w - 40 && q.y > vis.y + 30 && q.y < vis.y + vis.h - 40);
+  if (!vis || (inView(tiered) && !crowded(pos, tiered.x, tiered.y))) return tiered;
+  const c = { x: vis.x + vis.w / 2, y: vis.y + vis.h / 2 };
+  for (let r = 0; r < 10; r++) {
+    const n = Math.max(1, r * 8);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * 2 * Math.PI;
+      const x = Math.round(c.x + Math.cos(a) * r * 80);
+      const y = Math.round(c.y + Math.sin(a) * r * 80);
+      if (!crowded(pos, x, y)) return { x, y };
+    }
+  }
+  return { x: Math.round(c.x), y: Math.round(c.y) };
+}
+
+/** First gap in the device's tier that doesn't crowd anything. */
+function placeTier(kind: DeviceState['kind'], pos: Pos): { x: number; y: number } {
   const y0 = ROW_Y[kind];
   // slots 260 apart across the tier; when a tier fills up, a staggered second line below it
   for (let ring = 0; ring < 3; ring++) {
     for (let k = 0; k < 4; k++) {
       const x = 130 + k * 250 + (ring % 2) * 125;
       const y = y0 + ring * 75;
-      if (x < 960 && !Object.values(pos).some((p) => Math.hypot(p.x - x, p.y - y) < 120)) return { x, y };
+      if (x < 960 && !crowded(pos, x, y)) return { x, y };
     }
   }
   return { x: 500, y: y0 };
@@ -56,40 +77,29 @@ export default function Sandbox() {
   const [activeDev, setActiveDev] = useState('');
   const [pcView, setPcView] = useState<PcView>('cmd');
   const [tool, setTool] = useState<Tool>('move');
-  const [height, setHeight] = useState<number>(() => {
-    try {
-      return Math.max(220, +(localStorage.getItem(HKEY) ?? 420));
-    } catch {
-      return 420;
-    }
-  });
   const [, setTick] = useState(0);
-  const resizing = useRef<{ y: number; h: number; max: number } | null>(null);
+  const viewRef = useRef<View | undefined>(undefined);
+  const visRef = useRef<Vis | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [fitSignal, setFitSignal] = useState(0);
 
   useEffect(() => {
     const s = load();
     devicesRef.current = s.devices;
     linksRef.current = s.links;
     posRef.current = s.pos ?? autoLayout(s.devices).pos;
+    viewRef.current = s.view;
     for (const d of Object.values(s.devices)) {
       sessionsRef.current[d.id] = makeSession(d.kind);
       sessionsRef.current[d.id].buffer.push(`--- Console: ${d.name} (${d.kind === 'switch' ? 'multilayer switch' : d.kind}) ---`, '');
     }
     setActiveDev(Object.keys(s.devices)[0] ?? '');
-    setTick((t) => t + 1);
+    setLoaded(true);
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(HKEY, String(height));
-    } catch {
-      /* ignore */
-    }
-  }, [height]);
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ devices: devicesRef.current, links: linksRef.current, pos: posRef.current }));
+      localStorage.setItem(KEY, JSON.stringify({ devices: devicesRef.current, links: linksRef.current, pos: posRef.current, view: viewRef.current }));
     } catch {
       /* storage full / unavailable — the sandbox still works for this session */
     }
@@ -110,7 +120,7 @@ export default function Sandbox() {
     const dev = makeDevice(id, kind, kind === 'router' ? R_IFS : kind === 'switch' ? SW_IFS : ['GigabitEthernet0/0']);
     if (kind === 'pc') dev.interfaces['GigabitEthernet0/0'].shutdown = false;
     devicesRef.current[id] = dev;
-    posRef.current[id] = placeNew(kind, posRef.current);
+    posRef.current[id] = placeNew(kind, posRef.current, visRef.current);
     const ses = makeSession(kind);
     ses.buffer.push(`--- Console: ${id} (${kind === 'switch' ? 'multilayer switch' : kind}) ---`, '');
     sessionsRef.current[id] = ses;
@@ -168,6 +178,7 @@ export default function Sandbox() {
             onClick={() => {
               posRef.current = autoLayout(devices).pos;
               refresh();
+              setFitSignal((n) => n + 1);
             }}
             title="Line every device back up in tiers"
           >
@@ -179,15 +190,22 @@ export default function Sandbox() {
       <p className="hint-line">
         {tool === 'cable'
           ? 'Click a cable to unplug it. Click Move when you are done wiring.'
-          : 'Drag devices to rearrange · click one to open its console · use Connect to cable two devices (CLI also works: connect g0/0 SW1 g0/1).'}
+          : 'Drag devices to rearrange · drag empty space or scroll to pan, Ctrl+scroll to zoom · click a device to open its console · use Connect to cable two devices (or CLI: connect g0/0 SW1 g0/1).'}
       </p>
+      {loaded && (
       <Topology
         devices={devices}
         links={linksRef.current}
         positions={posRef.current}
         editable
         tool={tool}
-        height={height}
+        view={viewRef.current}
+        fitSignal={fitSignal}
+        onView={(v, vis) => {
+          viewRef.current = v;
+          visRef.current = vis;
+          save();
+        }}
         activeDev={activeDev}
         onMove={(id, x, y) => {
           posRef.current[id] = { x, y };
@@ -203,27 +221,7 @@ export default function Sandbox() {
           refresh();
         }}
       />
-      <div
-        className="resize-bar"
-        title="Drag to resize the canvas"
-        onPointerDown={(e) => {
-          e.preventDefault();
-          // tallest canvas that still fits on screen (side-by-side layout); stacked layout can scroll
-          const top = (e.currentTarget.previousElementSibling as HTMLElement | null)?.getBoundingClientRect().top ?? 0;
-          const stacked = window.innerWidth <= 1000;
-          resizing.current = { y: e.clientY, h: height, max: stacked ? 1400 : Math.max(220, window.innerHeight - top - 40) };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          const r = resizing.current;
-          if (r) setHeight(Math.round(Math.min(r.max, Math.max(200, r.h + (e.clientY - r.y)))));
-        }}
-        onPointerUp={(e) => {
-          resizing.current = null;
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }}
-        onPointerCancel={() => (resizing.current = null)}
-      />
+      )}
     </section>
   );
 
