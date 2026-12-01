@@ -4,11 +4,12 @@ import { makeSession, normalizeDevice } from './engine/device';
 import { SCENARIO_DEFS, generateScenario, objectiveDevice } from './scenarios';
 import { DOMAIN_NAMES, DOMAIN_WEIGHT, type Domain } from './domains';
 import Terminal from './components/Terminal';
+import PcSettings, { PcTabs, type PcView } from './components/PcSettings';
 import Sandbox from './components/Sandbox';
 import Topology from './components/Topology';
 import SplitPane from './components/SplitPane';
 import Reference from './components/Reference';
-import { noteUrl } from './components/links';
+import { noteUrl, SHOW_VAULT } from './components/links';
 
 type View = 'labs' | 'sandbox' | 'reference';
 type Mode = 'practice' | 'exam';
@@ -102,6 +103,10 @@ function skeleton(cmd: string): string {
     .join(' ');
 }
 
+const SIDE_DEFAULT = 270;
+const SIDE_MIN = 180;
+const SIDE_MAX = 520;
+
 const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 export default function App() {
@@ -114,12 +119,17 @@ export default function App() {
   const [restarts, setRestarts] = useState(0);
   const [progress, setProgress] = useState<Record<string, Prog>>(() => store.get(PROGRESS_KEY, {}));
   const [drawer, setDrawer] = useState(false);
+  const [sideW, setSideW] = useState<number>(() => store.get('ccd:sideW', SIDE_DEFAULT));
+  const [sideHidden, setSideHidden] = useState<boolean>(() => store.get('ccd:sideHidden', false));
+  const sideDrag = useRef(false);
   const [openTiers, setOpenTiers] = useState<Record<string, boolean>>(() => ({
     describe: DESCRIBE_DEFS.some((d) => d.id === defId),
     beyond: BEYOND_DEFS.some((d) => d.id === defId),
   }));
 
   useEffect(() => store.set('ccd:mode', mode), [mode]);
+  useEffect(() => store.set('ccd:sideW', sideW), [sideW]);
+  useEffect(() => store.set('ccd:sideHidden', sideHidden), [sideHidden]);
   useEffect(() => {
     store.set('ccd:theme', theme);
     if (theme === 'system') document.documentElement.removeAttribute('data-theme');
@@ -248,7 +258,13 @@ export default function App() {
 
       <div className="layout">
         {view === 'labs' && (
-          <aside className={`sidebar ${drawer ? 'open' : ''}`}>
+          <aside className={`sidebar ${drawer ? 'open' : ''} ${sideHidden ? 'hidden' : ''}`} style={{ ['--side-w' as string]: `${sideW}px` }}>
+            <div className="side-top">
+              <span>Labs</span>
+              <button className="side-collapse" title="Collapse the lab list" aria-label="Collapse the lab list" onClick={() => setSideHidden(true)}>
+                «
+              </button>
+            </div>
             {EXAM_DOMAINS.map((dom) => (
               <div key={dom}>
                 <div className="side-head">
@@ -273,6 +289,39 @@ export default function App() {
               </div>
             ))}
           </aside>
+        )}
+        {view === 'labs' && !sideHidden && (
+          <div
+            className="side-handle"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize the lab list"
+            title="Drag to resize · double-click to reset"
+            onPointerDown={(e) => {
+              sideDrag.current = true;
+              (e.target as Element).setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (!sideDrag.current) return;
+              const left = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect().left;
+              const w = e.clientX - left;
+              if (w < SIDE_MIN - 60) {
+                // dragged well past the minimum: snap shut, like a Windows/VS Code pane
+                sideDrag.current = false;
+                setSideHidden(true);
+                return;
+              }
+              setSideW(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w)));
+            }}
+            onPointerUp={() => (sideDrag.current = false)}
+            onDoubleClick={() => setSideW(SIDE_DEFAULT)}
+          />
+        )}
+        {view === 'labs' && sideHidden && (
+          <button className="side-rail" title="Show the lab list" aria-label="Show the lab list" onClick={() => setSideHidden(false)}>
+            <span>»</span>
+            <span className="side-rail-label">Labs</span>
+          </button>
         )}
         {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
 
@@ -345,6 +394,7 @@ function LabView({ instance: generated, def, mode, progress, onRestart, onRandom
   const firstDev = instance.devices.find((d) => d.kind !== 'pc')?.id ?? instance.devices[0].id;
   const [activeDev, setActiveDev] = useState(saved && devMap[saved.activeDev] ? saved.activeDev : firstDev);
   const [, setTick] = useState(0);
+  const [pcView, setPcView] = useState<PcView>('cmd');
   const [hintLv, setHintLv] = useState<Record<number, number>>({});
   const startRef = useRef(resume?.start ?? Date.now());
   const [now, setNow] = useState(Date.now());
@@ -432,7 +482,7 @@ function LabView({ instance: generated, def, mode, progress, onRestart, onRandom
           <button onClick={() => navigator.clipboard?.writeText(window.location.href)} title="Copy a link to exactly this lab">
             Copy link
           </button>
-          {def.note && (
+          {SHOW_VAULT && def.note && (
             <a className="btn" href={noteUrl(def.note)} target="_blank" rel="noreferrer" title="Open the matching note in your vault (notes.lan)">
               Vault note ↗
             </a>
@@ -530,12 +580,18 @@ function LabView({ instance: generated, def, mode, progress, onRestart, onRandom
           </button>
         ))}
       </div>
-      {dev && ses && (
+      {dev?.kind === 'pc' && <PcTabs value={pcView} onChange={setPcView} />}
+      {dev && ses && (dev.kind === 'pc' && pcView === 'ip' ? (
+        <PcSettings key={activeDev} ctx={{ dev, ses, devices: devMap, links: instance.links, events: events.current }} onChange={() => {
+            saveLab();
+            setTick((t) => t + 1);
+          }} />
+      ) : (
         <Terminal key={activeDev} ctx={{ dev, ses, devices: devMap, links: instance.links, events: events.current, sessions: sessions.current }} onChange={() => {
             saveLab();
             setTick((t) => t + 1);
           }} />
-      )}
+      ))}
     </section>
   );
 

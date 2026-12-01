@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { DeviceState, Link, PingEvent, Session } from '../engine/types';
 import { makeDevice, makeSession, normalizeDevice } from '../engine/device';
 import Terminal from './Terminal';
+import PcSettings, { PcTabs, type PcView } from './PcSettings';
 import Topology from './Topology';
 import { autoLayout, type Pos, type Tool } from './layout';
 import SplitPane from './SplitPane';
@@ -53,6 +54,7 @@ export default function Sandbox() {
   const sessionsRef = useRef<Record<string, Session>>({});
   const eventsRef = useRef<PingEvent[]>([]);
   const [activeDev, setActiveDev] = useState('');
+  const [pcView, setPcView] = useState<PcView>('cmd');
   const [tool, setTool] = useState<Tool>('move');
   const [height, setHeight] = useState<number>(() => {
     try {
@@ -246,7 +248,10 @@ export default function Sandbox() {
         ))}
         {!Object.keys(devices).length && <span className="dev-tab-placeholder">Add a device to get a console</span>}
       </div>
-      {dev && ses ? (
+      {dev?.kind === 'pc' && <PcTabs value={pcView} onChange={setPcView} />}
+      {dev && ses && dev.kind === 'pc' && pcView === 'ip' ? (
+        <PcSettings key={activeDev} ctx={{ dev, ses, devices, links: linksRef.current, events: eventsRef.current }} onChange={refresh} />
+      ) : dev && ses ? (
         <Terminal
           key={activeDev}
           ctx={{ dev, ses, devices, links: linksRef.current, events: eventsRef.current, sessions: sessionsRef.current, sandbox: true, onTopologyChange: refresh }}

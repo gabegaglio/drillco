@@ -27,6 +27,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
+        env:
+          VITE_PUBLIC: "1"  # hides LAN-only links (vault notes)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

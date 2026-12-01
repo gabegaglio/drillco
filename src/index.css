@@ -288,8 +288,69 @@ input.search {
 }
 
 /* ---------------- sidebar ---------------- */
+.sidebar.hidden {
+  display: none;
+}
+.side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.side-collapse {
+  padding: 1px 8px;
+  font-size: 14px;
+  line-height: 1.2;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.side-handle {
+  width: 6px;
+  margin-left: -3px;
+  margin-right: -3px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  position: relative;
+  z-index: 2;
+  touch-action: none;
+}
+.side-handle:hover,
+.side-handle:active {
+  background: var(--accent);
+  opacity: 0.6;
+}
+.side-rail {
+  width: 28px;
+  flex-shrink: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--muted);
+}
+.side-rail-label {
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.side-rail:hover {
+  border-color: var(--border);
+  background: var(--panel-2);
+}
 .sidebar {
-  width: 270px;
+  width: var(--side-w, 270px);
   flex-shrink: 0;
   overflow-y: auto;
   background: var(--panel);
@@ -1002,6 +1063,17 @@ input.search {
   .sidebar.open {
     transform: none;
   }
+  /* on narrow screens the ☰ drawer replaces collapse/resize */
+  .sidebar,
+  .sidebar.hidden {
+    display: block;
+    width: 270px;
+  }
+  .side-handle,
+  .side-rail,
+  .side-collapse {
+    display: none;
+  }
   .scrim {
     display: block;
     position: absolute;
@@ -1038,4 +1110,279 @@ input.search {
 }
 .seg button svg {
   vertical-align: -3px;
+}
+
+/* ---------------- PC desktop: Windows 11-style IP settings ---------------- */
+:root {
+  --win-page: #202020;
+  --win-card: #2b2b2b;
+  --win-card-hover: #323232;
+  --win-stroke: rgba(255, 255, 255, 0.07);
+  --win-text: #ffffff;
+  --win-text-2: #c5c5c5;
+  --win-accent: #60cdff;
+  --win-on-accent: #000000;
+  --win-input: #2d2d2d;
+  --win-input-line: #9a9a9a;
+  --win-dialog: #2b2b2b;
+  --win-foot: #202020;
+  --win-btn: #373737;
+  --win-btn-hover: #3c3c3c;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --win-page: #f3f3f3;
+    --win-card: #fbfbfb;
+    --win-card-hover: #f6f6f6;
+    --win-stroke: #e5e5e5;
+    --win-text: #1a1a1a;
+    --win-text-2: #5d5d5d;
+    --win-accent: #005fb8;
+    --win-on-accent: #ffffff;
+    --win-input: #ffffff;
+    --win-input-line: #868686;
+    --win-dialog: #ffffff;
+    --win-foot: #f3f3f3;
+    --win-btn: #fefefe;
+    --win-btn-hover: #f9f9f9;
+  }
+}
+:root[data-theme='light'] {
+  --win-page: #f3f3f3;
+  --win-card: #fbfbfb;
+  --win-card-hover: #f6f6f6;
+  --win-stroke: #e5e5e5;
+  --win-text: #1a1a1a;
+  --win-text-2: #5d5d5d;
+  --win-accent: #005fb8;
+  --win-on-accent: #ffffff;
+  --win-input: #ffffff;
+  --win-input-line: #868686;
+  --win-dialog: #ffffff;
+  --win-foot: #f3f3f3;
+  --win-btn: #fefefe;
+  --win-btn-hover: #f9f9f9;
+}
+
+.pc-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px 0;
+  background: var(--term-bg);
+  flex-shrink: 0;
+}
+.pc-tabs button {
+  border: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 5px 12px;
+}
+.pc-tabs button.on {
+  background: var(--win-page);
+  color: var(--win-text);
+}
+.pc-tabs + .terminal {
+  border-radius: 0 0 8px 8px;
+}
+
+.win11 {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  background: var(--win-page);
+  color: var(--win-text);
+  border-radius: 0 0 8px 8px;
+  padding: 20px 24px 24px;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.win-crumb {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.win-crumb-dim {
+  color: var(--win-text-2);
+}
+.win-crumb-sep {
+  font-size: 20px;
+  color: var(--win-text-2);
+}
+.win-card {
+  background: var(--win-card);
+  border: 1px solid var(--win-stroke);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.win-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px;
+  margin-bottom: 4px;
+}
+.win-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.win-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+.win-sub {
+  color: var(--win-text-2);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.win-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.win-row:hover {
+  background: var(--win-card-hover);
+}
+.win-notice {
+  border-left: 3px solid #f2645c;
+  font-size: 13px;
+}
+.win-props {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 8px 32px;
+  align-items: baseline;
+}
+.win-prop {
+  display: contents;
+}
+.win-prop-v {
+  color: var(--win-text-2);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.win-copy {
+  grid-column: 2;
+  justify-self: end;
+}
+.win11 .win-btn,
+.win-dialog .win-btn {
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  min-width: 96px;
+  justify-content: center;
+  padding: 5px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--win-stroke);
+  background: var(--win-btn);
+  color: var(--win-text);
+}
+.win11 .win-btn:hover,
+.win-dialog .win-btn:hover {
+  background: var(--win-btn-hover);
+  color: var(--win-text);
+  border-color: var(--win-stroke);
+}
+.win-dialog .win-accent,
+.win-dialog .win-accent:hover {
+  background: var(--win-accent);
+  border-color: var(--win-accent);
+  color: var(--win-on-accent);
+}
+.win-dialog .win-accent:hover {
+  filter: brightness(0.92);
+}
+.win-dialog .win-accent:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
+
+.win-scrim {
+  position: absolute;
+  inset: 0;
+  min-height: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+  z-index: 5;
+}
+.win-dialog {
+  width: min(420px, 100%);
+  background: var(--win-dialog);
+  border: 1px solid var(--win-stroke);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  color: var(--win-text);
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+.win-dialog-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.win-dialog h3 {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.win-section {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.win-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.win-input,
+.win-select {
+  background: var(--win-input);
+  color: var(--win-text);
+  border: 1px solid var(--win-stroke);
+  border-bottom: 1px solid var(--win-input-line);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 14px;
+  width: 100%;
+}
+.win-input:focus,
+.win-select:focus,
+.win-input:focus-visible,
+.win-select:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--win-accent);
+  padding-bottom: 5px;
+}
+.win-input.bad {
+  border-bottom-color: #f2645c;
+}
+.win-input::placeholder {
+  color: var(--win-text-2);
+  opacity: 0.7;
+}
+.win-dialog-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 20px 24px;
+  background: var(--win-foot);
+  border-top: 1px solid var(--win-stroke);
 }
