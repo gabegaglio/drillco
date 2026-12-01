@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DeviceState, PingEvent, ScenarioDef, ScenarioInstance, Session } from './engine/types';
-import { makeSession } from './engine/device';
+import { makeSession, normalizeDevice } from './engine/device';
 import { SCENARIO_DEFS, generateScenario, objectiveDevice } from './scenarios';
 import { DOMAIN_NAMES, DOMAIN_WEIGHT, type Domain } from './domains';
 import Terminal from './components/Terminal';
@@ -36,6 +36,37 @@ const store = {
     }
   },
 };
+
+/** In-progress lab, saved per scenario so a reload (or coming back to the lab) resumes it. */
+interface SavedLab {
+  seed: number;
+  mode: Mode;
+  devices: DeviceState[];
+  sessions: Record<string, Session>;
+  events: PingEvent[];
+  activeDev: string;
+  start: number;
+  graded: { results: boolean[]; ms: number } | null;
+}
+const LAB_KEY = (id: string) => `ccd:lab:${id}`;
+const MAX_BUFFER = 500;
+const savedSeed = (id: string) => store.get<SavedLab | null>(LAB_KEY(id), null)?.seed;
+const clearLab = (id: string) => {
+  try {
+    localStorage.removeItem(LAB_KEY(id));
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+/** The saved state for this exact instance (same lab + seed + device set), if any. */
+function loadLab(inst: ScenarioInstance): SavedLab | null {
+  const s = store.get<SavedLab | null>(LAB_KEY(inst.defId), null);
+  if (!s || s.seed !== inst.seed || !Array.isArray(s.devices) || !s.sessions) return null;
+  const ids = inst.devices.map((d) => d.id).join();
+  if (s.devices.map((d) => d.id).join() !== ids) return null; // lab changed since it was saved
+  return s;
+}
 
 /** numeric sort key for exam-topic strings: '2.5' < '3.3'; 'x' minors sort last in domain */
 function topicKey(t: string): number {
@@ -79,7 +110,8 @@ export default function App() {
   const [mode, setMode] = useState<Mode>(() => store.get('ccd:mode', 'practice'));
   const [theme, setTheme] = useState<string>(() => store.get('ccd:theme', 'system'));
   const [defId, setDefId] = useState<string>(() => initial.id ?? store.get('ccd:lastScenario', EXAM_DEFS[0].id));
-  const [instance, setInstance] = useState<ScenarioInstance>(() => generateScenario(defId, initial.seed));
+  const [instance, setInstance] = useState<ScenarioInstance>(() => generateScenario(defId, initial.seed ?? savedSeed(defId)));
+  const [restarts, setRestarts] = useState(0);
   const [progress, setProgress] = useState<Record<string, Prog>>(() => store.get(PROGRESS_KEY, {}));
   const [drawer, setDrawer] = useState(false);
   const [openTiers, setOpenTiers] = useState<Record<string, boolean>>(() => ({
@@ -103,7 +135,7 @@ export default function App() {
       setView(h.view);
       if (h.view === 'labs' && h.id && (h.id !== instance.defId || (h.seed && h.seed !== instance.seed))) {
         setDefId(h.id);
-        setInstance(generateScenario(h.id, h.seed));
+        setInstance(generateScenario(h.id, h.seed ?? savedSeed(h.id)));
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -114,7 +146,7 @@ export default function App() {
     setView('labs');
     setDefId(id);
     store.set('ccd:lastScenario', id);
-    setInstance(generateScenario(id, seed));
+    setInstance(generateScenario(id, seed ?? savedSeed(id)));
     setDrawer(false);
   }
 
@@ -170,7 +202,7 @@ export default function App() {
           ☰
         </button>
         <h1>
-          Cisco CLI Drill <span className="h1-sub">CCNA 200-301</span>
+          DRILLCO <span className="h1-sub">CCNA 200-301</span>
         </h1>
         <nav className="nav">
           {(
@@ -246,13 +278,20 @@ export default function App() {
 
         {view === 'labs' && (
           <LabView
-            key={`${instance.defId}-${instance.seed}-${mode}`}
+            key={`${instance.defId}-${instance.seed}-${mode}-${restarts}`}
             instance={instance}
             def={SCENARIO_DEFS.find((d) => d.id === instance.defId)!}
             mode={mode}
             progress={progress[instance.defId]}
-            onRestart={() => setInstance(generateScenario(defId, instance.seed))}
-            onRandomize={() => setInstance(generateScenario(defId))}
+            onRestart={() => {
+              clearLab(defId);
+              setRestarts((n) => n + 1);
+              setInstance(generateScenario(defId, instance.seed));
+            }}
+            onRandomize={() => {
+              clearLab(defId);
+              setInstance(generateScenario(defId));
+            }}
             onProgress={(p) => saveProgress(instance.defId, p)}
           />
         )}
@@ -273,7 +312,13 @@ interface LabProps {
   onProgress: (p: Prog) => void;
 }
 
-function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProgress }: LabProps) {
+function LabView({ instance: generated, def, mode, progress, onRestart, onRandomize, onProgress }: LabProps) {
+  const [saved] = useState(() => loadLab(generated));
+  const resume = saved?.mode === mode ? saved : null; // exam timer/grade only carry over within the same mode
+  const instance = useMemo(
+    () => (saved ? { ...generated, devices: saved.devices.map(normalizeDevice) } : generated),
+    [generated, saved],
+  );
   const devMap = useMemo(() => {
     const m: Record<string, DeviceState> = {};
     for (const d of instance.devices) m[d.id] = d;
@@ -281,6 +326,10 @@ function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProg
   }, [instance]);
   const sessions = useRef<Record<string, Session>>({});
   const events = useRef<PingEvent[]>([]);
+  if (!Object.keys(sessions.current).length && saved) {
+    sessions.current = saved.sessions;
+    events.current = saved.events ?? [];
+  }
   if (!Object.keys(sessions.current).length) {
     for (const d of instance.devices) {
       const s = makeSession(d.kind);
@@ -294,12 +343,32 @@ function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProg
     }
   }
   const firstDev = instance.devices.find((d) => d.kind !== 'pc')?.id ?? instance.devices[0].id;
-  const [activeDev, setActiveDev] = useState(firstDev);
+  const [activeDev, setActiveDev] = useState(saved && devMap[saved.activeDev] ? saved.activeDev : firstDev);
   const [, setTick] = useState(0);
   const [hintLv, setHintLv] = useState<Record<number, number>>({});
-  const startRef = useRef(Date.now());
+  const startRef = useRef(resume?.start ?? Date.now());
   const [now, setNow] = useState(Date.now());
-  const [graded, setGraded] = useState<{ results: boolean[]; ms: number } | null>(null);
+  const [graded, setGraded] = useState<{ results: boolean[]; ms: number } | null>(resume?.graded ?? null);
+
+  function saveLab(over: Partial<SavedLab> = {}) {
+    const trimmed: Record<string, Session> = {};
+    for (const [id, s] of Object.entries(sessions.current)) trimmed[id] = { ...s, buffer: s.buffer.slice(-MAX_BUFFER) };
+    store.set(LAB_KEY(instance.defId), {
+      seed: instance.seed,
+      mode,
+      devices: instance.devices,
+      sessions: trimmed,
+      events: events.current,
+      activeDev,
+      start: startRef.current,
+      graded,
+      ...over,
+    } satisfies SavedLab);
+  }
+  const selectDev = (id: string) => {
+    setActiveDev(id);
+    saveLab({ activeDev: id });
+  };
   const exam = mode === 'exam';
   const limitMs = Math.max(8, instance.objectives.length * 3) * 60000;
 
@@ -327,6 +396,7 @@ function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProg
     const ms = Date.now() - startRef.current;
     const right = live.filter(Boolean).length;
     setGraded({ results: live, ms });
+    saveLab({ graded: { results: live, ms } });
     const best = progress?.best;
     const better = !best || right / live.length > best.right / best.total || (right === best.right && ms < best.ms);
     onProgress({ attempts: (progress?.attempts ?? 0) + 1, ...(better ? { best: { right, total: live.length, ms } } : {}), ...(right === live.length ? { done: true } : {}) });
@@ -389,7 +459,7 @@ function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProg
       {multi && (
         <details className="lab-topo" open>
           <summary>Topology — hover a device for its interfaces, click to open its console</summary>
-          <Topology devices={devMap} links={instance.links} activeDev={activeDev} onSelect={setActiveDev} />
+          <Topology devices={devMap} links={instance.links} activeDev={activeDev} onSelect={selectDev} />
         </details>
       )}
 
@@ -454,14 +524,17 @@ function LabView({ instance, def, mode, progress, onRestart, onRandomize, onProg
     <section className="term-panel">
       <div className="dev-tabs" role="tablist">
         {instance.devices.map((d) => (
-          <button key={d.id} role="tab" aria-selected={d.id === activeDev} className={`dev-tab ${d.id === activeDev ? 'active' : ''} kind-${d.kind}`} onClick={() => setActiveDev(d.id)}>
+          <button key={d.id} role="tab" aria-selected={d.id === activeDev} className={`dev-tab ${d.id === activeDev ? 'active' : ''} kind-${d.kind}`} onClick={() => selectDev(d.id)}>
             {d.name}
             {d.name !== d.id ? <span className="dev-id"> {d.id}</span> : null}
           </button>
         ))}
       </div>
       {dev && ses && (
-        <Terminal key={activeDev} ctx={{ dev, ses, devices: devMap, links: instance.links, events: events.current, sessions: sessions.current }} onChange={() => setTick((t) => t + 1)} />
+        <Terminal key={activeDev} ctx={{ dev, ses, devices: devMap, links: instance.links, events: events.current, sessions: sessions.current }} onChange={() => {
+            saveLab();
+            setTick((t) => t + 1);
+          }} />
       )}
     </section>
   );

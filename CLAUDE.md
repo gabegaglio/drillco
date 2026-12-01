@@ -1,4 +1,4 @@
-# Cisco CLI Drill
+# DRILLCO
 
 CCNA 200-301 (v1.1) command-line trainer. The user types IOS commands into simulated routers,
 multilayer switches and PCs to complete randomized, exam-style labs. **Grading checks the resulting
