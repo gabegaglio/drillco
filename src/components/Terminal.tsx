@@ -106,6 +106,8 @@ export default function Terminal({ ctx, onChange }: Props) {
       histIdx.current = -1;
       setValue('');
       onChange();
+      // keep the prompt on screen when the page itself scrolls (stacked layout on narrow windows)
+      requestAnimationFrame(() => inputRef.current?.scrollIntoView({ block: 'nearest' }));
     } else if (e.key === '?' && !masked) {
       e.preventDefault();
       ctx.ses.buffer.push(promptStr + value + '?');
